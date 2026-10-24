@@ -1,12 +1,43 @@
-import { Routes, Route } from "react-router-dom";
-import Login from "./login.jsx";
-//import Home from "./home";
+import { Link, NavLink, Routes, Route } from "react-router-dom";
+import Home from "./pages/Home.jsx";
+import Login from "./pages/Login.jsx";
+import Signup from "./pages/Signup.jsx";
+import Book from "./pages/Book.jsx";
+import Library from "./pages/Library.jsx";
+import Friends from "./pages/Friends.jsx";
+import Rank from "./pages/Rank.jsx";
+import "./App.css";
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Login />} />
-      {/* <Route path="/home" element={<Home />} /> */}
-    </Routes>
-  )
+    <>
+      <header className="site-header">
+        <Link to="/" className="brand">Bookworm</Link>
+        <nav aria-label="Main navigation">
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/me/books">My Books</NavLink>
+          <NavLink to="/friends">Friends</NavLink>
+          <NavLink to="/login">Log in</NavLink>
+          <NavLink to="/signup">Sign up</NavLink>
+        </nav>
+      </header>
+      <main className="page">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/books/:bookId" element={<Book />} />
+          <Route path="/me/books" element={<Library />} />
+          <Route path="/friends" element={<Friends />} />
+          <Route path="/rank/:bookId" element={<Rank />} />
+          <Route path="*" element={
+            <>
+              <h1>Page not found</h1>
+              <Link to="/">Back to home</Link>
+            </>
+          } />
+        </Routes>
+      </main>
+    </>
+  );
 }
