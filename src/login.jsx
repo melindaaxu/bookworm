@@ -57,7 +57,7 @@ export default function Login() {
 
         <div className="footer-row">
           <span className="footer-text">Don't have an account?</span>
-          <button type="button" className="sign-up">Sign Up</button>
+          <button onClick={() => navigate('/signup')} type="button" className="sign-up">Sign Up</button>
         </div>
       </form>
     </div>
