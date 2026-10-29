@@ -1,3 +1,5 @@
+import { supabase } from './supabaseClient'
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './login.css';
@@ -8,7 +10,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault(); // stops the page from reloading on submit
 
     if (!username || !password) {
@@ -16,8 +18,15 @@ export default function Login() {
       return;
     }
 
+    // Backend authentication logic
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
     setError('');
-    // Backend authentication logic would go here (FOR LATER)
     navigate('/home');
   };
 
@@ -47,7 +56,7 @@ export default function Login() {
 
         {error && <p className="error-text">{error}</p>}
 
-        <button type="button" className="forgot-password">
+        <button onClick={() => navigate('/resetPassword')} type="button" className="forgot-password">
           Forgot Password?
         </button>
 
