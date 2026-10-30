@@ -2,7 +2,7 @@ import { Link, NavLink, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
-import ResetPassword from './resetPassword.jsx'
+import ResetPassword from './pages/resetPassword.jsx'
 import Book from "./pages/Book.jsx";
 import Library from "./pages/Library.jsx";
 import Friends from "./pages/Friends.jsx";
