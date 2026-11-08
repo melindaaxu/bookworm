@@ -1,33 +1,30 @@
-import { supabase } from '../supabaseClient'
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 import './login.css';
 
 export default function Login() {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
-    e.preventDefault(); // stops the page from reloading on submit
+    e.preventDefault();
 
-    if (!username || !password) {
-      setError('Please enter both username and password.');
+    if (!email || !password) {
+      setError('Please enter both email and password.');
       return;
     }
 
-    // Backend authentication logic
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    
-    if (error) {
-      setError(error.message);
-      return;
+    try {
+      const { token } = await api('/login', { method: 'POST', body: { email, password } });
+      localStorage.setItem('token', token);
+      setError('');
+      navigate('/', { replace: true });
+    } catch (err) {
+      setError(err.message);
     }
-
-    setError('');
-    navigate('/home');
   };
 
   return (
@@ -38,12 +35,12 @@ export default function Login() {
 
         <input
           className="input"
-          type="text"
-          placeholder="Username"
+          type="email"
+          placeholder="Email"
           autoCapitalize="none"
-          autoComplete="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
         <input
           className="input"

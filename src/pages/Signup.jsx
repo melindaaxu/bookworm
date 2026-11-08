@@ -1,7 +1,6 @@
-import { supabase } from '../supabaseClient'
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 import './login.css';
 
 export default function SignUp(){
@@ -15,29 +14,25 @@ export default function SignUp(){
     const navigate = useNavigate();
 
     const handleSignUp = async (e) => {
-        e.preventDefault(); // stops the page from reloading on submit
+      e.preventDefault(); // stops the page from reloading on submit
 
-        if (!username || !password || !firstName || !lastName || !dateOfBirth || !email) {
-            setError('Please enter all fields.');
-            return;
-        }
-
-        //setError('');
-        // Backend authentication logic 
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { username } }, // the trigger copies this into profiles
-        });
-
-        if (error) {
-          setError(error.message);
+      if (!username || !password || !firstName || !lastName || !dateOfBirth || !email) {
+          setError('Please enter all fields.');
           return;
-          }
+      }
 
-        setMessage('Check your email to confirm your account.');
-
-        navigate('/home');
+      try {
+        const { token } = await api('/signup', {
+          method: 'POST',
+          body: { username, email, password },
+        });
+    
+        localStorage.setItem('token', token);
+        navigate('/', { replace: true });
+        
+      } catch (err) {
+        setError(err.message);
+      }
     };
 
     return (

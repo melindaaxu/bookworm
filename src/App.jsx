@@ -1,13 +1,15 @@
 import { Link, NavLink, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home.jsx";
-import Login from "./pages/Login.jsx";
-import Signup from "./pages/Signup.jsx";
+import Login from "./pages/login.jsx";
+import Signup from "./pages/signup.jsx";
 import ResetPassword from './pages/resetPassword.jsx'
 import Book from "./pages/Book.jsx";
 import Library from "./pages/Library.jsx";
 import Friends from "./pages/Friends.jsx";
 import Rank from "./pages/Rank.jsx";
 import "./App.css";
+
+import ProtectedRoute from "./ProtectedRoute.jsx";
 
 export default function App() {
   return (
@@ -24,14 +26,19 @@ export default function App() {
       </header>
       <main className="page">
         <Routes>
-          <Route path="/" element={<Home />} />
+          {/* Public */}
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/resetPassword" element={<ResetPassword />} />
-          <Route path="/books/:bookId" element={<Book />} />
-          <Route path="/me/books" element={<Library />} />
-          <Route path="/friends" element={<Friends />} />
-          <Route path="/rank/:bookId" element={<Rank />} />
+
+          {/* Protected: need a login */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/books/:bookId" element={<Book />} />
+            <Route path="/me/books" element={<Library />} />
+            <Route path="/friends" element={<Friends />} />
+            <Route path="/rank/:bookId" element={<Rank />} />
+          </Route>
           <Route path="*" element={
             <>
               <h1>Page not found</h1>
