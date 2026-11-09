@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import express from 'express';
-import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
 import profileRoutes from './routes/profiles.js';
 
@@ -15,5 +14,4 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong.' });
 });
 
-await mongoose.connect(process.env.MONGODB_URI);
 app.listen(3001, () => console.log('API running on http://localhost:3001'));

@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 
 export const makeToken = (user) =>
-  jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 export function requireAuth(req, res, next) {
   const token = (req.headers.authorization || '').replace('Bearer ', '');

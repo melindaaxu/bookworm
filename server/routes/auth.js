@@ -15,14 +15,14 @@ router.post('/signup', async (req, res) => {
   }
   try {
     const passwordHash = await bcrypt.hash(String(password), 12);
-    const user = await User.create({
+    const user = User.create({
       username: String(username),
       email: String(email),
       passwordHash,
     });
     res.status(201).json({ token: makeToken(user) });
   } catch (err) {
-    if (err.code === 11000) {
+    if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
       return res.status(409).json({ error: 'Username or email already taken.' });
     }
     throw err;
@@ -34,20 +34,18 @@ router.post('/login', async (req, res) => {
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password required.' });
   }
-  const user = await User.findOne({ email: String(email).toLowerCase() });
-  const ok = user && (await bcrypt.compare(String(password), user.passwordHash));
+  const user = User.findByEmail(email);
+  const ok = user && (await bcrypt.compare(String(password), user.password_hash));
   if (!ok) return res.status(401).json({ error: 'Invalid email or password.' });
   res.json({ token: makeToken(user) });
 });
 
 // Step 1 of reset: no email service, so the code prints in the server terminal
-router.post('/reset/request', async (req, res) => {
-  const user = await User.findOne({ email: String(req.body.email || '').toLowerCase() });
+router.post('/reset/request', (req, res) => {
+  const user = User.findByEmail(req.body.email || '');
   if (user) {
     const code = String(crypto.randomInt(100000, 1000000));
-    user.resetCode = code;
-    user.resetExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-    await user.save();
+    User.setResetCode(user.id, code, Date.now() + 10 * 60 * 1000); // 10 minutes
     console.log(`Reset code for ${user.email}: ${code}`);
   }
   res.json({ ok: true }); // same reply whether or not the email exists
@@ -57,17 +55,16 @@ router.post('/reset/request', async (req, res) => {
 router.post('/reset/confirm', async (req, res) => {
   const { email, code, password } = req.body;
   if (!email || !code || !password || String(password).length < 8) {
-    return res.status(400).json({ error: 'Email, code, and a password of 8+ characters are required.' });
+    return res
+      .status(400)
+      .json({ error: 'Email, code, and a password of 8+ characters are required.' });
   }
-  const user = await User.findOne({ email: String(email).toLowerCase() });
+  const user = User.findByEmail(email);
   const valid =
-    user && user.resetCode === String(code) && user.resetExpires > new Date();
+    user && user.reset_code === String(code) && user.reset_expires > Date.now();
   if (!valid) return res.status(400).json({ error: 'Invalid or expired code.' });
 
-  user.passwordHash = await bcrypt.hash(String(password), 12);
-  user.resetCode = undefined;
-  user.resetExpires = undefined;
-  await user.save();
+  User.setPassword(user.id, await bcrypt.hash(String(password), 12));
   res.json({ ok: true });
 });
 
