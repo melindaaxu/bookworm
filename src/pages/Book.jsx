@@ -1,14 +1,49 @@
 import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from 'react';
+import { api } from '../api';
+import BookInfo from '../components/BookInfo.jsx';
+import FriendRankings from '../components/FriendRankings.jsx';
 
 export default function Book() {
   const { bookId } = useParams();
+  const [book, setBook] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let ignore = false; // skip results that arrive after we've left this book
+    setBook(null);
+    setError('');
+
+    api(`/books/${encodeURIComponent(bookId)}`)
+      .then((data) => {
+        if (!ignore) setBook(data);
+      })
+      .catch((err) => {
+        if (!ignore) setError(err.message);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [bookId]);
+
+  if (error) return <p className="error-text">{error}</p>;
+  if (!book) return <p>Loading…</p>;
 
   return (
     <>
-      <h1>Book details</h1>
-      <p>Book ID: {bookId}</p>
-      <p>Book information and friends’ rankings will appear here.</p>
-      <Link to={`/rank/${encodeURIComponent(bookId)}`}>Rank this book</Link>
+      <BookInfo book={book} />
+
+      <p>
+        {book.myRank
+          ? `Your ranking: #${book.myRank.position} of ${book.myRank.total}`
+          : "You haven’t ranked this book yet."}
+      </p>
+      <Link to={`/rank/${book.id}`}>
+        {book.myRank ? 'Change your ranking' : 'Rank this book'}
+      </Link>
+
+      <FriendRankings rankings={book.friendRankings} />
     </>
   );
 }

@@ -1,0 +1,95 @@
+import { Router } from 'express';
+import Book from '../models/Book.js';
+import { requireAuth } from '../middleware/auth.js';
+
+const router = Router();
+router.use(requireAuth);
+
+// Search Open Library (free, no API key). Must come before '/books/:id'.
+router.get('/books/search', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (!q) return res.json([]);
+
+  const url = new URL('https://openlibrary.org/search.json');
+  url.searchParams.set('q', q);
+  url.searchParams.set('limit', '10');
+  url.searchParams.set('fields', 'key,title,author_name,first_publish_year,cover_i');
+
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error(`Open Library returned ${response.status}`);
+    const data = await response.json();
+    res.json(
+      data.docs.map((d) => ({
+        olKey: d.key.replace('/works/', ''),
+        title: d.title,
+        author: (d.author_name || []).join(', '),
+        year: d.first_publish_year ?? null,
+        coverId: d.cover_i ?? null,
+      }))
+    );
+  } catch (err) {
+    console.error('Book search failed:', err.message);
+    res.status(502).json({ error: 'Book search is unavailable right now.' });
+  }
+});
+
+// Save a book (picked from search results) into your local database
+router.post('/books', (req, res) => {
+  const { olKey, title, author, year, coverId } = req.body;
+  if (!title) return res.status(400).json({ error: 'A title is required.' });
+
+  const id = Book.save({
+    olKey: olKey ? String(olKey) : null,
+    title: String(title),
+    author: String(author || ''),
+    year: Number.isInteger(year) ? year : null,
+    coverId: Number.isInteger(coverId) ? coverId : null,
+  });
+  res.status(201).json({ id });
+});
+
+// Your own ranked list, favorite first
+router.get('/rankings/me', (req, res) => {
+  res.json(Book.myList(req.userId));
+});
+
+// One book: its info, your position, and your friends' positions
+router.get('/books/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid book id.' });
+
+  const book = Book.findById(id);
+  if (!book) return res.status(404).json({ error: 'Book not found.' });
+
+  res.json({
+    ...book,
+    myRank: Book.myRank(req.userId, id), // { position, total } or null
+    friendRankings: Book.friendRankings(req.userId, id),
+  });
+});
+
+// Put a book at a position in your list (1 = favorite). A position past the
+// end just puts it last, and the books below shift down to make room.
+router.put('/books/:id/ranking', (req, res) => {
+  const id = Number(req.params.id);
+  const position = Number(req.body.position);
+  if (!Number.isInteger(id) || !Number.isInteger(position) || position < 1) {
+    return res.status(400).json({ error: 'Position must be a whole number, 1 or higher.' });
+  }
+  if (!Book.findById(id)) return res.status(404).json({ error: 'Book not found.' });
+
+  Book.place(req.userId, id, position);
+  res.json({ ok: true });
+});
+
+// Take a book off your list
+router.delete('/books/:id/ranking', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid book id.' });
+
+  Book.remove(req.userId, id);
+  res.json({ ok: true });
+});
+
+export default router;
