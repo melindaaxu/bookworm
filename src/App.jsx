@@ -1,12 +1,13 @@
 import { Link, NavLink, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home.jsx";
-import Login from "./pages/login.jsx";
-import Signup from "./pages/signup.jsx";
+import Login from "./pages/Login.jsx";
+import Signup from "./pages/Signup.jsx";
 import ResetPassword from './pages/resetPassword.jsx'
 import Book from "./pages/Book.jsx";
 import Library from "./pages/Library.jsx";
 import Friends from "./pages/Friends.jsx";
 import Rank from "./pages/Rank.jsx";
+import Review from "./pages/Review.jsx";
 import "./App.css";
 
 import ProtectedRoute from "./ProtectedRoute.jsx";
@@ -18,6 +19,7 @@ export default function App() {
         <Link to="/" className="brand">Bookworm</Link>
         <nav aria-label="Main navigation">
           <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/review">New post</NavLink>
           <NavLink to="/me/books">My Books</NavLink>
           <NavLink to="/friends">Friends</NavLink>
           <NavLink to="/login">Log in</NavLink>
@@ -37,6 +39,8 @@ export default function App() {
             <Route path="/books/:bookId" element={<Book />} />
             <Route path="/me/books" element={<Library />} />
             <Route path="/friends" element={<Friends />} />
+            <Route path="/review" element={<Review />} />
+            <Route path="/review/:bookId" element={<Review />} />
             <Route path="/rank/:bookId" element={<Rank />} />
           </Route>
           <Route path="*" element={

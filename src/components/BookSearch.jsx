@@ -1,73 +1,143 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useId, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { searchBooks } from "../api/openLibrary.js";
 
-export default function BookSearch() {
-  const [query, setQuery] = useState("");
+const MIN_CHARS = 3; // Open Library rejects shorter queries (422 "Query too short")
+const DELAY_MS = 300; // wait for a pause in typing before searching
+const LIMIT = 8; // how many matches the dropdown shows
+
+// Search-as-you-type box with a dropdown of matching books.
+// onSelect: if given, picking a result calls onSelect(book); otherwise it opens the book page.
+// defaultQuery: text to pre-fill the box with (doesn't trigger a search by itself).
+export default function BookSearch({ onSelect, defaultQuery = "" }) {
+  const navigate = useNavigate();
+  const id = useId();
+  const listId = `${id}-list`;
+
+  const [query, setQuery] = useState(defaultQuery);
+  const [typed, setTyped] = useState(false); // only search once the user has typed
   const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("idle"); // idle | loading | done | error
   const [error, setError] = useState("");
-  const [searched, setSearched] = useState(false);
-  const controllerRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1); // highlighted result for keyboard use
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const q = query.trim();
-    if (!q) return;
+  const q = query.trim();
 
-    // Cancel any search still in flight so an old response can't overwrite this one
-    controllerRef.current?.abort();
+  useEffect(() => {
+    if (!typed || q.length < MIN_CHARS) return;
+    // Each keystroke cancels the previous timer and request, so only the latest query runs
     const controller = new AbortController();
-    controllerRef.current = controller;
+    const timer = setTimeout(async () => {
+      setStatus("loading");
+      try {
+        setResults(await searchBooks(q, controller.signal, LIMIT));
+        setActive(-1);
+        setStatus("done");
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setResults([]);
+        setError(err.message);
+        setStatus("error");
+      }
+    }, DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q, typed]);
 
-    setLoading(true);
-    setError("");
-    try {
-      setResults(await searchBooks(q, controller.signal));
-      setSearched(true);
-    } catch (err) {
-      if (err.name === "AbortError") return;
-      setError(err.message);
-    } finally {
-      if (controllerRef.current === controller) setLoading(false);
+  const choose = (book) => {
+    setOpen(false);
+    setQuery(book.title);
+    setTyped(false);
+    if (onSelect) onSelect(book);
+    else navigate(`/books/${encodeURIComponent(book.id)}`);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setActive((i) => Math.min(i + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => Math.max(i - 1, -1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (open && results.length) choose(results[active >= 0 ? active : 0]);
+    } else if (e.key === "Escape") {
+      setOpen(false);
     }
   };
 
-  return (
-    <section aria-label="Book search">
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="book-search">Search for a book</label>{" "}
-        <input
-          id="book-search"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Title or author"
-        />{" "}
-        <button type="submit" disabled={loading}>Search</button>
-      </form>
+  const showDropdown = open && typed && q.length >= MIN_CHARS && status !== "idle";
 
-      <div aria-live="polite">
-        {loading && <p>Searching...</p>}
-        {error && <p>{error}</p>}
-        {searched && !loading && !error && results.length === 0 && (
-          <p>No books found.</p>
+  return (
+    <section className="book-search" aria-label="Book search">
+      <label htmlFor={`${id}-input`}>Search for a book</label>
+      <div className="combo">
+        <input
+          id={`${id}-input`}
+          type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={showDropdown}
+          aria-controls={listId}
+          aria-activedescendant={showDropdown && active >= 0 ? `${id}-opt-${active}` : undefined}
+          autoComplete="off"
+          value={query}
+          placeholder="Title or author"
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setTyped(true);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={handleKeyDown}
+        />
+
+        {showDropdown && (
+          <div className="search-dropdown">
+            {status === "loading" && <p className="search-status">Searching...</p>}
+            {status === "error" && <p className="search-status">{error}</p>}
+            {status === "done" && results.length === 0 && (
+              <p className="search-status">No books found.</p>
+            )}
+            {results.length > 0 && (
+              <ul id={listId} role="listbox">
+                {results.map((book, i) => (
+                  <li
+                    key={book.id}
+                    id={`${id}-opt-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    className={i === active ? "active" : ""}
+                    // mousedown would blur the input and close the list before the click lands
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => choose(book)}
+                    onMouseEnter={() => setActive(i)}
+                  >
+                    {book.coverUrl ? (
+                      <img src={book.coverUrl} alt="" />
+                    ) : (
+                      <span className="search-thumb-empty" />
+                    )}
+                    <span className="search-text">
+                      <strong>{book.title}</strong>
+                      <small>
+                        {book.authors.length ? book.authors.join(", ") : "Unknown author"}
+                        {book.year ? ` · ${book.year}` : ""}
+                      </small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </div>
-
-      <ul>
-        {results.map((book) => (
-          <li key={book.id}>
-            {book.coverUrl && (
-              <img src={book.coverUrl} alt="" width="40" />
-            )}{" "}
-            <Link to={`/books/${encodeURIComponent(book.id)}`}>{book.title}</Link>
-            {" – "}
-            {book.authors.length ? book.authors.join(", ") : "Unknown author"}
-            {book.year ? ` (${book.year})` : ""}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
