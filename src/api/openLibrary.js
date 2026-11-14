@@ -17,7 +17,7 @@ export async function searchBooks(query, signal, limit = 20) {
     authors: doc.author_name ?? [],
     year: doc.first_publish_year,
     coverUrl: doc.cover_i
-      ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-S.jpg`
+      ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
       : null,
   }));
 }
@@ -54,8 +54,9 @@ export async function getBook(id, signal) {
   );
 
   // Description is sometimes a plain string, sometimes { value: "..." }
-  const description =
-    typeof work.description === "string" ? work.description : work.description?.value ?? "";
+  const description = cleanDescription(
+    typeof work.description === "string" ? work.description : work.description?.value ?? ""
+  );
 
   // Some entries list -1 as a placeholder cover ID
   const coverId = (work.covers ?? []).find((c) => c > 0);
@@ -67,4 +68,18 @@ export async function getBook(id, signal) {
     description,
     coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` : null,
   };
+}
+
+// Turn Open Library's markdown-ish descriptions into plain text
+function cleanDescription(text) {
+  return text
+    .split(/\r?\n-{3,}/)[0] // drop "----------" sections (lists of related editions)
+    .replace(/\(\[source\]\[\d+\]\)/gi, "") // "([source][1])"
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // [text](url) -> text
+    .replace(/\[([^\]]+)\]\[\d+\]/g, "$1") // [text][1] -> text
+    .replace(/^\s*\[\d+\]:.*$/gm, "") // "[1]: https://..." footnotes
+    .replace(/\\([[\]*_])/g, "$1") // unescape \[ \] \* \_
+    .replace(/\r/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
