@@ -13,4 +13,9 @@ User.create({
   email: 'sam@test.com',
   passwordHash: await bcrypt.hash('password123', 12),
 });
+User.create({
+  username: 'test',
+  email: 'test@test.com',
+  passwordHash: await bcrypt.hash('test', 12),
+});
 console.log('Seeded');
