@@ -1,105 +1,114 @@
-.page {
-  min-height: 100vh;
+/* Shared by Login, Sign up and Reset password. Everything is scoped under
+   .auth-page so these styles can't leak onto other pages. */
+.auth-page {
   display: flex;
-  align-items: center;
   justify-content: center;
+  padding: 24px 0 48px;
 }
 
-.form-container {
+.auth-page .form-container {
   width: 100%;
   max-width: 400px;
-  padding: 0 30px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 40px 30px;
+  padding: 40px 32px;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
-.logo-text {
-  font-family: Playfiar Display, serif;
-  font-size: 40px;
-  font-weight: bold;
-  color: #111315;
+.auth-page .logo-text {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text-h);
   text-align: center;
-  margin: 0 0 4px;
+  margin: 0 0 8px;
 }
 
-.subtitle-text {
-  font-family: Instrument Serif;
-  font-size: 24px;
-  color: #241816;
+.auth-page .subtitle-text {
+  font-size: 17px;
+  color: var(--text);
   text-align: center;
-  margin: 0 0 40px;
+  margin: 0 0 32px;
 }
 
-.input {
-  background-color: #ffffff;
-  padding: 15px 20px;
-  border-radius: 8px;
+.auth-page .input {
+  font: inherit;
   font-size: 16px;
-  color: #2f3640;
-  margin-bottom: 15px;
-  border: 1px solid #dcdde1;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-.input::placeholder {
-  color: #999;
-}
-
-.error-text {
-  color: #e84118;
-  font-size: 14px;
-  margin: 0 0 10px;
-}
-
-.forgot-password {
-  align-self: flex-end;
-  margin-bottom: 30px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #353b48;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.login-button {
-  background-color: #44bd32;
-  color: #ffffff;
-  padding: 15px;
-  border: none;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 16px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  cursor: pointer;
-  box-shadow: 0 4px 5px rgba(68, 189, 50, 0.2);
+  background: var(--bg);
+  color: var(--text-h);
 }
 
-.login-button:hover {
-  background-color: #3ba82b;
+.auth-page .input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: transparent;
 }
 
-.footer-row {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 25px;
+.auth-page .input::placeholder {
+  color: var(--text);
 }
 
-.footer-text {
-  color: #718093;
+.auth-page .field-label {
   font-size: 14px;
+  color: var(--text);
+  margin-bottom: 6px;
 }
 
-.sign-up {
+.auth-page .hint-text {
+  font-size: 14px;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+
+.auth-page .text-button {
   background: none;
   border: none;
   padding: 0;
-  cursor: pointer;
-  color: #44bd32;
+  font: inherit;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.auth-page .forgot-password {
+  align-self: flex-end;
+  margin: -4px 0 24px;
+}
+
+.auth-page .login-button {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.auth-page .login-button:hover {
+  opacity: 0.9;
+}
+
+.auth-page .footer-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 24px;
+  font-size: 14px;
+}
+
+.auth-page .footer-text {
+  color: var(--text);
 }

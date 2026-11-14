@@ -27,21 +27,19 @@ export default function ResetPassword() {
     e.preventDefault();
     try {
       await api('/reset/confirm', { method: 'POST', body: { email, code, password } });
-      navigate('/');
+      navigate('/login');
     } catch (err) {
       setError(err.message);
     }
   };
 
   return (
-    <div className="page">
+    <div className="auth-page">
       {step === 1 ? (
         /* STEP 1 FORM: enter email */
         <form className="form-container" onSubmit={handleEmail}>
-          <h1 className="logo-text" style={{ marginBottom: '16px' }}>
-            Welcome to Bookworm!
-          </h1>
-          <p className="subtitle-text">Please enter your email</p>
+          <h1 className="logo-text">Reset your password</h1>
+          <p className="subtitle-text">Enter the email you signed up with</p>
 
           <input
             className="input"
@@ -55,19 +53,22 @@ export default function ResetPassword() {
           {error && <p className="error-text">{error}</p>}
 
           <button type="submit" className="login-button">Continue</button>
+          <BackToLogin navigate={navigate} />
         </form>
       ) : (
         /* STEP 2 FORM: enter code and new password */
         <form className="form-container" onSubmit={handleSetPassword}>
-          <h1 className="logo-text" style={{ marginBottom: '16px' }}>
-            Welcome to Bookworm!
-          </h1>
+          <h1 className="logo-text">Reset your password</h1>
           <p className="subtitle-text">Enter your code and a new password</p>
+          {/* No email service yet: the server prints the code in its terminal */}
+          <p className="hint-text">Your 6-digit code is printed in the server terminal.</p>
 
           <input
             className="input"
             type="text"
             placeholder="6-digit code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
             value={code}
             onChange={(e) => setCode(e.target.value)}
           />
@@ -83,9 +84,20 @@ export default function ResetPassword() {
 
           {error && <p className="error-text">{error}</p>}
 
-          <button type="submit" className="login-button">Reset Password</button>
+          <button type="submit" className="login-button">Reset password</button>
+          <BackToLogin navigate={navigate} />
         </form>
       )}
+    </div>
+  );
+}
+
+function BackToLogin({ navigate }) {
+  return (
+    <div className="footer-row">
+      <button type="button" className="text-button" onClick={() => navigate('/login')}>
+        Back to login
+      </button>
     </div>
   );
 }

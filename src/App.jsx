@@ -1,4 +1,4 @@
-import { Link, NavLink, Routes, Route } from "react-router-dom";
+import { Link, NavLink, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
@@ -13,17 +13,35 @@ import "./App.css";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
 export default function App() {
+  // Re-read the token on every page change so the nav matches login state
+  useLocation();
+  const navigate = useNavigate();
+  const loggedIn = Boolean(localStorage.getItem("token"));
+
+  const logOut = () => {
+    localStorage.removeItem("token");
+    navigate("/login", { replace: true });
+  };
+
   return (
     <>
       <header className="site-header">
         <Link to="/" className="brand">Bookworm</Link>
         <nav aria-label="Main navigation">
-          <NavLink to="/" end>Home</NavLink>
-          <NavLink to="/review">New post</NavLink>
-          <NavLink to="/me/books">My Books</NavLink>
-          <NavLink to="/friends">Friends</NavLink>
-          <NavLink to="/login">Log in</NavLink>
-          <NavLink to="/signup">Sign up</NavLink>
+          {loggedIn ? (
+            <>
+              <NavLink to="/" end>Home</NavLink>
+              <NavLink to="/review">New post</NavLink>
+              <NavLink to="/me/books">My Books</NavLink>
+              <NavLink to="/friends">Friends</NavLink>
+              <button type="button" className="nav-button" onClick={logOut}>Log out</button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login">Log in</NavLink>
+              <NavLink to="/signup">Sign up</NavLink>
+            </>
+          )}
         </nav>
       </header>
       <main className="page">
@@ -46,6 +64,7 @@ export default function App() {
           <Route path="*" element={
             <>
               <h1>Page not found</h1>
+              <p>That page doesn't exist.</p>
               <Link to="/">Back to home</Link>
             </>
           } />

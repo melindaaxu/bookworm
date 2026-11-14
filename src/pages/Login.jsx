@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import './login.css';
 
@@ -8,6 +8,9 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
+
+  // Already logged in: skip the login form
+  if (localStorage.getItem('token')) return <Navigate to="/" replace />;
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -28,9 +31,9 @@ export default function Login() {
   };
 
   return (
-    <div className="page">
+    <div className="auth-page">
       <form className="form-container" onSubmit={handleLogin}>
-        <h1 style={{ marginBottom: '16px' }}className="logo-text">Welcome to Bookworm!</h1>
+        <h1 className="logo-text">Welcome to Bookworm!</h1>
         <p className="subtitle-text">Please log in to continue</p>
 
         <input
@@ -53,7 +56,7 @@ export default function Login() {
 
         {error && <p className="error-text">{error}</p>}
 
-        <button onClick={() => navigate('/resetPassword')} type="button" className="forgot-password">
+        <button onClick={() => navigate('/resetPassword')} type="button" className="text-button forgot-password">
           Forgot Password?
         </button>
 
@@ -63,7 +66,7 @@ export default function Login() {
 
         <div className="footer-row">
           <span className="footer-text">Don't have an account?</span>
-          <button onClick={() => navigate('/signup')} type="button" className="sign-up">Sign Up</button>
+          <button onClick={() => navigate('/signup')} type="button" className="text-button">Sign Up</button>
         </div>
       </form>
     </div>

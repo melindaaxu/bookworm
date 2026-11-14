@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import './login.css';
 
@@ -12,6 +12,9 @@ export default function SignUp(){
     const [password, setPassword] = React.useState('');
     const [error, setError] = React.useState('');
     const navigate = useNavigate();
+
+    // Already logged in: skip the sign-up form
+    if (localStorage.getItem('token')) return <Navigate to="/" replace />;
 
     const handleSignUp = async (e) => {
       e.preventDefault(); // stops the page from reloading on submit
@@ -36,23 +39,25 @@ export default function SignUp(){
     };
 
     return (
-    <div className="page">
+    <div className="auth-page">
       <form className="form-container" onSubmit={handleSignUp}>
-        <h1 style={{ marginBottom: '16px' }}className="logo-text">Welcome to Bookworm!</h1>
+        <h1 className="logo-text">Welcome to Bookworm!</h1>
         <p className="subtitle-text">Please sign up to continue</p>
 
         
         <input
           className="input"
           type="text"
-          placeholder="First Name"
+          placeholder="First name"
+          autoComplete="given-name"
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
         />
         <input
           className="input"
           type="text"
-          placeholder="Last Name"
+          placeholder="Last name"
+          autoComplete="family-name"
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
         />
@@ -61,14 +66,15 @@ export default function SignUp(){
           type="text"
           placeholder="Username"
           autoCapitalize="none"
+          autoComplete="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
         <input
           className="input"
           type="password"
-          placeholder="Password"
-          autoCapitalize="none"
+          placeholder="Password (8+ characters)"
+          autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
@@ -76,13 +82,15 @@ export default function SignUp(){
           className="input"
           type="email"
           placeholder="Email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
+        <label className="field-label" htmlFor="signup-dob">Date of birth</label>
         <input
+          id="signup-dob"
           className="input"
           type="date"
-          placeholder="Date of Birth"
           value={dateOfBirth}
           onChange={(e) => setDateOfBirth(e.target.value)}
         />
@@ -95,7 +103,7 @@ export default function SignUp(){
 
         <div className="footer-row">
           <span className="footer-text">Have an account?</span>
-          <button onClick = {() => navigate('/')} type="button" className="sign-up">Return to Login</button>
+          <button onClick={() => navigate('/login')} type="button" className="text-button">Log in</button>
         </div>
       </form>
     </div>
