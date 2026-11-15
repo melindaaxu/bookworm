@@ -1,59 +1,51 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getBook } from "../api/openLibrary.js";
+
+import { useEffect, useState } from 'react';
+import { api } from '../api';
+import BookInfo from '../components/BookInfo.jsx';
+import FriendRankings from '../components/FriendRankings.jsx';
 
 export default function Book() {
   const { bookId } = useParams();
-  // Remember which book ID the result is for; while it doesn't match the URL, we're loading
-  const [result, setResult] = useState({ id: null, book: null, error: "" });
+  const [book, setBook] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    // Cancel this request if the user leaves or opens a different book
-    const controller = new AbortController();
+    let ignore = false; // skip results that arrive after we've left this book
+    setBook(null);
+    setError('');
 
-    getBook(bookId, controller.signal)
-      .then((book) => setResult({ id: bookId, book, error: "" }))
+    api(`/books/${encodeURIComponent(bookId)}`)
+      .then((data) => {
+        if (!ignore) setBook(data);
+      })
       .catch((err) => {
-        if (err.name !== "AbortError") setResult({ id: bookId, book: null, error: err.message });
+        if (!ignore) setError(err.message);
       });
 
-    return () => controller.abort();
+    return () => {
+      ignore = true;
+    };
   }, [bookId]);
 
-  if (result.id !== bookId) return <p>Loading book...</p>;
-
-  const { book, error } = result;
-  if (error) {
-    return (
-      <>
-        <p>{error}</p>
-        <Link to="/">Back to search</Link>
-      </>
-    );
-  }
+  if (error) return <p className="error-text">{error}</p>;
+  if (!book) return <p>Loading…</p>;
 
   return (
     <>
-      <Link to="/">← Back to search</Link>
-      <article className="book-detail">
-        {book.coverUrl ? (
-          <img className="book-cover" src={book.coverUrl} alt={`Cover of ${book.title}`} />
-        ) : (
-          <div className="book-cover book-cover-empty">No cover</div>
-        )}
+      <BookInfo book={book} />
 
-        <div className="book-info">
-          <h1>{book.title}</h1>
-          <p className="book-authors">
-            {book.authors.length ? book.authors.join(", ") : "Unknown author"}
-          </p>
-          {book.description && <p className="book-description">{book.description}</p>}
+      <p>
+        {book.myRank
+          ? `Your ranking: #${book.myRank.position} of ${book.myRank.total}`
+          : "You haven’t ranked this book yet."}
+      </p>
+      <Link to={`/rank/${book.id}`}>
+        {book.myRank ? 'Change your ranking' : 'Rank this book'}
+      </Link>
 
-          <Link className="button-link" to={`/review/${encodeURIComponent(bookId)}`}>
-            Create post
-          </Link>
-        </div>
-      </article>
+      <FriendRankings rankings={book.friendRankings} />
     </>
   );
 }

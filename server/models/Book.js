@@ -1,0 +1,85 @@
+import db from '../db.js';
+
+const save = db.prepare(`
+  INSERT INTO books (ol_key, title, author, year, cover_id)
+  VALUES (@olKey, @title, @author, @year, @coverId)
+  ON CONFLICT(ol_key) DO UPDATE SET title = excluded.title
+  RETURNING id
+`);
+
+const byId = db.prepare(`
+  SELECT id, ol_key AS olKey, title, author, year, cover_id AS coverId, description
+  FROM books WHERE id = ?
+`);
+
+// --- rankings: each user has one ordered list, position 1 = favorite ---
+
+const orderedIds = db.prepare(
+  'SELECT book_id FROM rankings WHERE user_id = ? ORDER BY position'
+);
+const upsertPosition = db.prepare(`
+  INSERT INTO rankings (user_id, book_id, position) VALUES (?, ?, ?)
+  ON CONFLICT(user_id, book_id) DO UPDATE SET position = excluded.position
+`);
+const deleteRanking = db.prepare(
+  'DELETE FROM rankings WHERE user_id = ? AND book_id = ?'
+);
+const setPosition = db.prepare(
+  'UPDATE rankings SET position = ? WHERE user_id = ? AND book_id = ?'
+);
+
+const myList = db.prepare(`
+  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position
+  FROM rankings r JOIN books b ON b.id = r.book_id
+  WHERE r.user_id = ?
+  ORDER BY r.position
+`);
+
+const myRank = db.prepare(`
+  SELECT position,
+         (SELECT COUNT(*) FROM rankings WHERE user_id = ?) AS total
+  FROM rankings WHERE user_id = ? AND book_id = ?
+`);
+
+const friendRankings = db.prepare(`
+  SELECT u.username, r.position,
+         (SELECT COUNT(*) FROM rankings x WHERE x.user_id = r.user_id) AS total
+  FROM rankings r
+  JOIN friendships f ON f.friend_id = r.user_id AND f.user_id = ?
+  JOIN users u ON u.id = r.user_id
+  WHERE r.book_id = ?
+  ORDER BY u.username
+`);
+
+// Put a book at a position (1 = favorite). Everything else shifts to make room.
+// Done in one transaction so the list is never left half-updated.
+const place = db.transaction((userId, bookId, position) => {
+  const ids = orderedIds
+    .all(userId)
+    .map((r) => r.book_id)
+    .filter((id) => id !== bookId);
+  const index = Math.min(Math.max(position, 1), ids.length + 1) - 1;
+  ids.splice(index, 0, bookId);
+  ids.forEach((id, i) => upsertPosition.run(userId, id, i + 1));
+});
+
+// Remove a book from your list and close the gap
+const remove = db.transaction((userId, bookId) => {
+  deleteRanking.run(userId, bookId);
+  orderedIds.all(userId).forEach((r, i) => setPosition.run(i + 1, userId, r.book_id));
+});
+
+const clearAll = db.prepare('DELETE FROM books');
+
+const Book = {
+  save: (book) => save.get(book).id,
+  findById: (id) => byId.get(id),
+  myList: (userId) => myList.all(userId),
+  myRank: (userId, bookId) => myRank.get(userId, userId, bookId) ?? null,
+  friendRankings: (userId, bookId) => friendRankings.all(userId, bookId),
+  place: (userId, bookId, position) => place(userId, bookId, position),
+  remove: (userId, bookId) => remove(userId, bookId),
+  deleteAll: () => clearAll.run(),
+};
+
+export default Book;
