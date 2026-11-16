@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { api } from '../api';
 import BookInfo from '../components/BookInfo.jsx';
-import FriendRankings from '../components/FriendRankings.jsx';
+// import FriendRankings from '../components/FriendRankings.jsx'; // temporarily commented out until component exists
 
 export default function Book() {
   const { bookId } = useParams();
@@ -44,7 +44,7 @@ export default function Book() {
         {book.myRank ? 'Change your ranking' : 'Rank this book'}
       </Link>
 
-      <FriendRankings rankings={book.friendRankings} />
+      {/* <FriendRankings rankings={book.friendRankings} /> */}
     </>
   );
 }
