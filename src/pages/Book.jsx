@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { useEffect, useState } from 'react';
 import { api } from '../api';
 import BookInfo from '../components/BookInfo.jsx';
 import FriendRankings from '../components/FriendRankings.jsx';
