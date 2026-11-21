@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../api";
 import { searchBooks } from "../api/openLibrary.js";
 
 const MIN_CHARS = 3; // Open Library rejects shorter queries (422 "Query too short")
@@ -47,12 +48,32 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
     };
   }, [q, typed]);
 
-  const choose = (book) => {
+  const choose = async (book) => {
     setOpen(false);
     setQuery(book.title);
     setTyped(false);
-    if (onSelect) onSelect(book);
-    else navigate(`/books/${encodeURIComponent(book.id)}`);
+    if (onSelect) {
+      onSelect(book);
+      return;
+    }
+    // The book page is keyed by our own database id, so save the book first
+    try {
+      const { id: savedId } = await api("/books", {
+        method: "POST",
+        body: {
+          olKey: book.id,
+          title: book.title,
+          author: book.authors.join(", "),
+          year: Number.isInteger(book.year) ? book.year : null,
+          coverId: Number.isInteger(book.coverId) ? book.coverId : null,
+        },
+      });
+      navigate(`/books/${savedId}`);
+    } catch (err) {
+      setError(err.message);
+      setStatus("error");
+      setOpen(true);
+    }
   };
 
   const handleKeyDown = (e) => {
