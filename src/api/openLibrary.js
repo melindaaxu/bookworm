@@ -16,6 +16,7 @@ export async function searchBooks(query, signal, limit = 20) {
     title: doc.title,
     authors: doc.author_name ?? [],
     year: doc.first_publish_year,
+    coverId: doc.cover_i ?? null,
     coverUrl: doc.cover_i
       ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
       : null,
