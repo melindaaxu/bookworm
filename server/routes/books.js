@@ -5,6 +5,34 @@ import { requireAuth } from '../middleware/auth.js';
 const router = Router();
 router.use(requireAuth);
 
+// "sam", "sam and alex", "sam, alex and jo"
+const joinNames = (names) =>
+  names.length <= 1
+    ? names.join('')
+    : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+// Everything the home page shows, in one request
+router.get('/feed', (req, res) => {
+  const justRanked = Book.justRanked(req.userId);
+  const friendPost = Book.friendPost(req.userId);
+
+  let recommended = null;
+  const fromFriends = Book.friendsPick(req.userId);
+  if (fromFriends) {
+    const { friends, friendCount, avgRelativePosition, ...book } = fromFriends;
+    const names = friends.split(',').sort();
+    recommended = { ...book, reason: `Ranked by ${joinNames(names)}` };
+  } else {
+    const popular = Book.popularPick(req.userId);
+    if (popular) {
+      const { rankedBy, ...book } = popular;
+      recommended = { ...book, reason: 'Popular on Bookworm' };
+    }
+  }
+
+  res.json({ justRanked, friendPost, recommended });
+});
+
 // Search Open Library (free, no API key). Must come before '/books/:id'.
 router.get('/books/search', async (req, res) => {
   const q = String(req.query.q || '').trim();

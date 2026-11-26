@@ -21,6 +21,10 @@ const upsertPosition = db.prepare(`
   INSERT INTO rankings (user_id, book_id, position) VALUES (?, ?, ?)
   ON CONFLICT(user_id, book_id) DO UPDATE SET position = excluded.position
 `);
+const touch = db.prepare(`
+  UPDATE rankings SET ranked_at = strftime('%Y-%m-%d %H:%M:%f', 'now')
+  WHERE user_id = ? AND book_id = ?
+`);
 const deleteRanking = db.prepare(
   'DELETE FROM rankings WHERE user_id = ? AND book_id = ?'
 );
@@ -51,6 +55,62 @@ const friendRankings = db.prepare(`
   ORDER BY u.username
 `);
 
+// --- feed ---
+
+// The book you ranked most recently
+const justRanked = db.prepare(`
+  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position,
+         (SELECT COUNT(*) FROM rankings WHERE user_id = @me) AS total,
+         replace(r.ranked_at, ' ', 'T') || 'Z' AS rankedAt
+  FROM rankings r JOIN books b ON b.id = r.book_id
+  WHERE r.user_id = @me
+  ORDER BY r.ranked_at DESC
+  LIMIT 1
+`);
+
+// The newest ranking made by any of your friends
+const friendPost = db.prepare(`
+  SELECT u.username, b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position,
+         (SELECT COUNT(*) FROM rankings x WHERE x.user_id = r.user_id) AS total,
+         replace(r.ranked_at, ' ', 'T') || 'Z' AS rankedAt
+  FROM rankings r
+  JOIN friendships f ON f.friend_id = r.user_id AND f.user_id = @me
+  JOIN users u ON u.id = r.user_id
+  JOIN books b ON b.id = r.book_id
+  ORDER BY r.ranked_at DESC
+  LIMIT 1
+`);
+
+// A book your friends ranked that you haven't: most friends first, then the
+// one they ranked nearest the top of their lists
+const friendsPick = db.prepare(`
+  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId,
+         COUNT(*) AS friendCount,
+         AVG(1.0 * r.position / t.total) AS avgRelativePosition,
+         group_concat(u.username, ',') AS friends
+  FROM rankings r
+  JOIN friendships f ON f.friend_id = r.user_id AND f.user_id = @me
+  JOIN (SELECT user_id, COUNT(*) AS total FROM rankings GROUP BY user_id) t
+       ON t.user_id = r.user_id
+  JOIN users u ON u.id = r.user_id
+  JOIN books b ON b.id = r.book_id
+  WHERE r.book_id NOT IN (SELECT book_id FROM rankings WHERE user_id = @me)
+  GROUP BY b.id
+  ORDER BY friendCount DESC, avgRelativePosition ASC, b.id ASC
+  LIMIT 1
+`);
+
+// Fallback when friends give nothing: the most-ranked book you haven't ranked
+const popularPick = db.prepare(`
+  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId,
+         COUNT(r.user_id) AS rankedBy
+  FROM books b LEFT JOIN rankings r ON r.book_id = b.id
+  WHERE b.id NOT IN (SELECT book_id FROM rankings WHERE user_id = @me)
+  GROUP BY b.id
+  ORDER BY rankedBy DESC, b.id ASC
+  LIMIT 1
+`);
+
 // Put a book at a position (1 = favorite). Everything else shifts to make room.
 // Done in one transaction so the list is never left half-updated.
 const place = db.transaction((userId, bookId, position) => {
@@ -61,6 +121,7 @@ const place = db.transaction((userId, bookId, position) => {
   const index = Math.min(Math.max(position, 1), ids.length + 1) - 1;
   ids.splice(index, 0, bookId);
   ids.forEach((id, i) => upsertPosition.run(userId, id, i + 1));
+  touch.run(userId, bookId); // only the book you placed counts as "just ranked"
 });
 
 // Remove a book from your list and close the gap
@@ -77,6 +138,10 @@ const Book = {
   myList: (userId) => myList.all(userId),
   myRank: (userId, bookId) => myRank.get(userId, userId, bookId) ?? null,
   friendRankings: (userId, bookId) => friendRankings.all(userId, bookId),
+  justRanked: (userId) => justRanked.get({ me: userId }) ?? null,
+  friendPost: (userId) => friendPost.get({ me: userId }) ?? null,
+  friendsPick: (userId) => friendsPick.get({ me: userId }) ?? null,
+  popularPick: (userId) => popularPick.get({ me: userId }) ?? null,
   place: (userId, bookId, position) => place(userId, bookId, position),
   remove: (userId, bookId) => remove(userId, bookId),
   deleteAll: () => clearAll.run(),
