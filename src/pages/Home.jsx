@@ -1,10 +1,9 @@
-import BookSearch from "../components/BookSearch.jsx";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import BookSearch from '../components/BookSearch.jsx';
 import FeedCard from '../components/FeedCard.jsx';
-import { timeAgo } from '../timeAgo.js';
+import { timeAgo } from '../timePassed.js';
 import './Home.css';
 
 function EmptyCard({ label, children }) {
