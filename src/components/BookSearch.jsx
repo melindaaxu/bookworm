@@ -20,6 +20,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
   const [results, setResults] = useState([]);
   const [status, setStatus] = useState("idle"); // idle | loading | done | error
   const [error, setError] = useState("");
+  const [saveError, setSaveError] = useState(""); // problem saving the picked book  // <-- FIX 1: new state
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1); // highlighted result for keyboard use
 
@@ -49,6 +50,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
   }, [q, typed]);
 
   const choose = async (book) => {
+    setSaveError(""); // <-- FIX 2: clear any old error
     setOpen(false);
     setQuery(book.title);
     setTyped(false);
@@ -70,9 +72,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
       });
       navigate(`/books/${savedId}`);
     } catch (err) {
-      setError(err.message);
-      setStatus("error");
-      setOpen(true);
+      setSaveError(err.message); // <-- FIX 3: replaces the old setError/setStatus/setOpen lines
     }
   };
 
@@ -113,11 +113,18 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
             setQuery(e.target.value);
             setTyped(true);
             setOpen(true);
+            setSaveError(""); // <-- FIX 4: clear the error when typing again
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={handleKeyDown}
         />
+
+        {saveError && (
+          <div className="search-dropdown">
+            <p className="search-status" role="alert">{saveError}</p>
+          </div>
+        )}
 
         {showDropdown && (
           <div className="search-dropdown">

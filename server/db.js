@@ -22,9 +22,9 @@ db.exec(`
   );
 `);
 
-
+// One-time upgrade: an older version of rankings (1-10 scores, or no timestamp) is replaced
 const rankingCols = db.prepare('PRAGMA table_info(rankings)').all();
-if (rankingCols.length > 0 && !rankingCols.some((c) => c.name === 'position')) {
+if (rankingCols.length > 0 && !rankingCols.some((c) => c.name === 'ranked_at')) {
   db.exec('DROP TABLE rankings');
 }
 
@@ -46,13 +46,14 @@ db.exec(`
   );
 
   CREATE TABLE IF NOT EXISTS rankings (
-    user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    book_id  INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
-    position INTEGER NOT NULL CHECK (position >= 1),   -- 1 = favorite
+    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    book_id   INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+    position  INTEGER NOT NULL CHECK (position >= 1),   -- 1 = favorite
+    ranked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f', 'now')),
     PRIMARY KEY (user_id, book_id)
   );
 
   CREATE INDEX IF NOT EXISTS rankings_by_user ON rankings (user_id, position);
+  CREATE INDEX IF NOT EXISTS rankings_by_time ON rankings (ranked_at);
 `);
-
 export default db;

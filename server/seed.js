@@ -4,24 +4,6 @@ import db from './db.js';
 import User from './models/User.js';
 import Book from './models/Book.js';
 
-User.deleteAll();
-User.create({
-  username: 'erika',
-  email: 'erika@test.com',
-  passwordHash: await bcrypt.hash('password123', 12),
-});
-User.create({
-  username: 'sam',
-  email: 'sam@test.com',
-  passwordHash: await bcrypt.hash('password123', 12),
-});
-User.create({
-  username: 'test',
-  email: 'test@test.com',
-  passwordHash: await bcrypt.hash('test', 12),
-});
-console.log('Seeded');
-
 User.deleteAll(); // also clears friendships and rankings
 Book.deleteAll();
 // Restart the id counters so the books are always /books/1, /books/2, ...
@@ -38,17 +20,30 @@ befriend.run(erika.id, sam.id);
 befriend.run(erika.id, alex.id);
 
 // A starter library you write yourself, no internet needed
-const books = [
+const [hobbit, dune, pride, circe, station] = [
   { title: 'The Hobbit', author: 'J. R. R. Tolkien', year: 1937 },
   { title: 'Dune', author: 'Frank Herbert', year: 1965 },
   { title: 'Pride and Prejudice', author: 'Jane Austen', year: 1813 },
-].map((b) => ({ ...b, id: Book.save({ ...b, olKey: null, coverId: null }) }));
+  { title: 'Circe', author: 'Madeline Miller', year: 2018 },
+  { title: 'Station Eleven', author: 'Emily St. John Mandel', year: 2014 },
+].map((b) => Book.save({ ...b, olKey: null, coverId: null }));
 
-// Each person's ordered list, favorite first
-Book.place(sam.id, books[0].id, 1); // sam:  1 The Hobbit, 2 Dune
-Book.place(sam.id, books[1].id, 2);
-Book.place(alex.id, books[1].id, 1); // alex: 1 Dune, 2 The Hobbit, 3 Pride and Prejudice
-Book.place(alex.id, books[0].id, 2);
-Book.place(alex.id, books[2].id, 3);
+// When each ranking was made, so the feed has something "recent" to show
+const when = db.prepare(`
+  UPDATE rankings SET ranked_at = strftime('%Y-%m-%d %H:%M:%f', 'now', ?)
+  WHERE user_id = ? AND book_id = ?
+`);
+const rank = (user, book, position, ago) => {
+  Book.place(user.id, book, position);
+  when.run(ago, user.id, book);
+};
 
-console.log('Seeded: users erika/sam/alex, 3 books, some ranked lists');
+rank(sam, hobbit, 1, '-5 days'); //  sam:  1 The Hobbit, 2 Dune, 3 Circe
+rank(sam, dune, 2, '-4 days');
+rank(sam, circe, 3, '-2 hours');
+rank(alex, dune, 1, '-3 days'); //   alex: 1 Dune, 2 The Hobbit, 3 Station Eleven
+rank(alex, hobbit, 2, '-2 days');
+rank(alex, station, 3, '-30 minutes'); // the newest friend post
+rank(erika, pride, 1, '-10 minutes'); // what erika just ranked
+
+console.log('Seeded: users erika/sam/alex, 5 books, ranked lists with times');
