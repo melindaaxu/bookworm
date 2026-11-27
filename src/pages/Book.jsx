@@ -37,7 +37,7 @@ export default function Book() {
 
       <p>
         {book.myRank
-          ? `Your ranking: #${book.myRank.position} of ${book.myRank.total}`
+          ? `Your ranking: #${book.myRank.position} of ${book.myRank.total} · Score ${book.myRank.score.toFixed(1)}`
           : "You haven’t ranked this book yet."}
       </p>
 
