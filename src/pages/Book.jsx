@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import { api } from '../api';
 import BookInfo from '../components/BookInfo.jsx';
@@ -40,6 +40,10 @@ export default function Book() {
           ? `Your ranking: #${book.myRank.position} of ${book.myRank.total} · Score ${book.myRank.score.toFixed(1)}`
           : "You haven’t ranked this book yet."}
       </p>
+      {/* Ranking only happens through a post; this opens New post with this book picked */}
+      <Link to={`/review/${book.id}`} className="button-link">
+        {book.myRank ? "Re-rank it in a new post" : "Make a post about this book"}
+      </Link>
 
       {/* <FriendRankings rankings={book.friendRankings} /> */}
     </>
