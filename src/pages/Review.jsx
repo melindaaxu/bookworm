@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { api } from "../api";
 import BookSearch from "../components/BookSearch.jsx";
 import { getBook } from "../api/openLibrary.js";
 
@@ -16,7 +17,8 @@ export default function Review() {
   const [loadError, setLoadError] = useState("");
   const [sentiment, setSentiment] = useState("");
   const [text, setText] = useState("");
-  const [notice, setNotice] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const navigate = useNavigate();
 
   // Pre-select the book we came from, which also fills the search box with its title
   useEffect(() => {
@@ -30,10 +32,24 @@ export default function Review() {
     return () => controller.abort();
   }, [bookId]);
 
-  const handleSubmit = (e) => {
+  // Save the book, then rank it. The sentiment and text are saved with the ranking.
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Saving reviews isn't built yet; nothing is sent to the server
-    setNotice("Posting reviews isn't available yet.");
+    try {
+      const { id } = await api("/books", {
+        method: "POST",
+        body: {
+          olKey: book.id,
+          title: book.title,
+          author: book.authors.join(", "),
+          year: Number.isInteger(book.year) ? book.year : null,
+          coverId: Number.isInteger(book.coverId) ? book.coverId : null,
+        },
+      });
+      navigate(`/rank/${id}`, { state: { sentiment, review: text.trim() } });
+    } catch (err) {
+      setSaveError(err.message);
+    }
   };
 
   return (
@@ -45,7 +61,7 @@ export default function Review() {
         defaultQuery={book?.title ?? ""}
         onSelect={(picked) => {
           setBook(picked);
-          setNotice("");
+          setSaveError("");
         }}
       />
       {loadError && <p className="error-text">{loadError}</p>}
@@ -93,7 +109,7 @@ export default function Review() {
             />
           </label>
 
-          {notice && <p>{notice}</p>}
+          {saveError && <p className="error-text">{saveError}</p>}
 
           <button type="submit" className="button-link" disabled={!sentiment}>
             Confirm

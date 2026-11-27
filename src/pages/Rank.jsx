@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { api } from "../api";
+
+// Better feelings rank higher: every loved book sits above every "fine" one, and so on
+const ORDER = { loved: 0, fine: 1, disliked: 2 };
 
 export default function Rank() {
   const { bookId } = useParams();
   const navigate = useNavigate();
+  // Set when coming from New post: { sentiment, review }
+  const { sentiment, review } = useLocation().state ?? {};
   const [book, setBook] = useState(null);
   const [list, setList] = useState(null);
   // The spot is somewhere from lo to hi (0 = above your favorite); each answer halves the range
@@ -20,12 +25,31 @@ export default function Rank() {
     Promise.all([api(`/books/${encodeURIComponent(bookId)}`), api("/rankings/me")])
       .then(([bookData, myList]) => {
         if (ignore) return;
-        setBook(bookData);
         // Leave this book out so it never gets compared against itself
         const others = myList.filter((b) => b.id !== bookData.id);
+
+        // Only compare against books you felt the same about
+        let start = 0;
+        let end = others.length;
+        if (sentiment) {
+          others.forEach((b, i) => {
+            if (!b.sentiment) return; // ranked before reviews existed
+            if (ORDER[b.sentiment] < ORDER[sentiment]) start = i + 1; // felt better: stays above
+            if (ORDER[b.sentiment] > ORDER[sentiment]) end = Math.min(end, i); // felt worse: stays below
+          });
+          start = Math.min(start, end);
+        }
+
+        // Nothing to compare against (like your very first book): place it right away
+        if (start === end) {
+          placeAt(start + 1);
+          return;
+        }
+
+        setBook(bookData);
         setList(others);
-        setLo(0);
-        setHi(others.length);
+        setLo(start);
+        setHi(end);
       })
       .catch((err) => {
         if (!ignore) setError(err.message);
@@ -36,31 +60,21 @@ export default function Rank() {
     };
   }, [bookId]);
 
-  // Save the spot (1 = favorite), then show the updated list
-  const placeAt = async (position) => {
+  // Save the spot (1 = favorite) plus any review, then show the updated list
+  async function placeAt(position) {
     try {
-      await api(`/books/${book.id}/ranking`, { method: "PUT", body: { position } });
+      await api(`/books/${encodeURIComponent(bookId)}/ranking`, {
+        method: "PUT",
+        body: { position, sentiment, review },
+      });
       navigate("/me/books");
     } catch (err) {
       setError(err.message);
     }
-  };
+  }
 
   if (error) return <p className="error-text">{error}</p>;
   if (!book || !list) return <p>Loading…</p>;
-
-  // Nothing to compare against yet: it just becomes #1
-  if (list.length === 0) {
-    return (
-      <>
-        <h1>Rank {book.title}</h1>
-        <p>This will be the first book in your list.</p>
-        <button type="button" className="button-link" onClick={() => placeAt(1)}>
-          Add to my list
-        </button>
-      </>
-    );
-  }
 
   // Compare with the book in the middle of the range
   const mid = Math.floor((lo + hi) / 2);
