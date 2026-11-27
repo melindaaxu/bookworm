@@ -6,9 +6,6 @@ import './login.css';
 export default function SignUp(){
     const [email, setEmail] = React.useState('');
     const [username, setUsername] = React.useState('');
-    const [firstName, setFirstName] = React.useState('');
-    const [lastName, setLastName] = React.useState('');
-    const [dateOfBirth, setDateOfBirth] = React.useState('');
     const [password, setPassword] = React.useState('');
     const [error, setError] = React.useState('');
     const navigate = useNavigate();
@@ -19,8 +16,8 @@ export default function SignUp(){
     const handleSignUp = async (e) => {
       e.preventDefault(); // stops the page from reloading on submit
 
-      if (!username || !password || !firstName || !lastName || !dateOfBirth || !email) {
-          setError('Please enter all fields.');
+      if (!username.trim() || !password || !email.trim()) {
+          setError('Please enter all fields before proceeding.');
           return;
       }
 
@@ -29,10 +26,10 @@ export default function SignUp(){
           method: 'POST',
           body: { username, email, password },
         });
-    
+
         localStorage.setItem('token', token);
         navigate('/', { replace: true });
-        
+
       } catch (err) {
         setError(err.message);
       }
@@ -44,23 +41,6 @@ export default function SignUp(){
         <h1 className="logo-text">Welcome to Bookworm!</h1>
         <p className="subtitle-text">Please sign up to continue</p>
 
-        
-        <input
-          className="input"
-          type="text"
-          placeholder="First name"
-          autoComplete="given-name"
-          value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
-        />
-        <input
-          className="input"
-          type="text"
-          placeholder="Last name"
-          autoComplete="family-name"
-          value={lastName}
-          onChange={(e) => setLastName(e.target.value)}
-        />
         <input
           className="input"
           type="text"
@@ -85,14 +65,6 @@ export default function SignUp(){
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-        />
-        <label className="field-label" htmlFor="signup-dob">Date of birth</label>
-        <input
-          id="signup-dob"
-          className="input"
-          type="date"
-          value={dateOfBirth}
-          onChange={(e) => setDateOfBirth(e.target.value)}
         />
 
         {error && <p className="error-text">{error}</p>}
