@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { api } from '../api';
 import BookInfo from '../components/BookInfo.jsx';
@@ -40,9 +40,6 @@ export default function Book() {
           ? `Your ranking: #${book.myRank.position} of ${book.myRank.total}`
           : "You haven’t ranked this book yet."}
       </p>
-      <Link to={`/rank/${book.id}`}>
-        {book.myRank ? 'Change your ranking' : 'Rank this book'}
-      </Link>
 
       {/* <FriendRankings rankings={book.friendRankings} /> */}
     </>

@@ -137,11 +137,21 @@ const remove = db.transaction((userId, bookId) => {
 
 const clearAll = db.prepare('DELETE FROM books');
 
+// Score out of 10 from your ranking: #1 is always 10.0, the rest are spread evenly below it.
+// Example with 4 books: #1 = 10.0, #2 = 7.5, #3 = 5.0, #4 = 2.5
+const scoreFor = (position, total) => Math.round((100 * (total - position + 1)) / total) / 10;
+
 const Book = {
   save: (book) => save.get(book).id,
   findById: (id) => byId.get(id),
-  myList: (userId) => myList.all(userId),
-  myRank: (userId, bookId) => myRank.get(userId, userId, bookId) ?? null,
+  myList: (userId) => {
+    const rows = myList.all(userId);
+    return rows.map((r) => ({ ...r, score: scoreFor(r.position, rows.length) }));
+  },
+  myRank: (userId, bookId) => {
+    const rank = myRank.get(userId, userId, bookId);
+    return rank ? { ...rank, score: scoreFor(rank.position, rank.total) } : null;
+  },
   friendRankings: (userId, bookId) => friendRankings.all(userId, bookId),
   justRanked: (userId) => justRanked.get({ me: userId }) ?? null,
   friendPost: (userId) => friendPost.get({ me: userId }) ?? null,
