@@ -30,13 +30,15 @@ router.post('/signup', async (req, res) => {
 });
 
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password required.' });
+  const username = String(req.body.username ?? '').trim();
+  const password = String(req.body.password ?? '');
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Please enter all fields before proceeding.' });
   }
-  const user = User.findByEmail(email);
-  const ok = user && (await bcrypt.compare(String(password), user.password_hash));
-  if (!ok) return res.status(401).json({ error: 'Invalid email or password.' });
+  const user = User.findByUsername(username);
+  const ok = user && (await bcrypt.compare(password, user.password_hash));
+  // Same message for an unknown username and a wrong password
+  if (!ok) return res.status(401).json({ error: 'Invalid username or password.' });
   res.json({ token: makeToken(user) });
 });
 
