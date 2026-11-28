@@ -37,11 +37,12 @@ export default function Book() {
 
       <p>
         {book.myRank
-          ? `Your ranking: #${book.myRank.position} of ${book.myRank.total}`
+          ? `Your ranking: #${book.myRank.position} of ${book.myRank.total} · Score ${book.myRank.score.toFixed(1)}`
           : "You haven’t ranked this book yet."}
       </p>
-      <Link to={`/rank/${book.id}`}>
-        {book.myRank ? 'Change your ranking' : 'Rank this book'}
+      {/* Ranking only happens through a post; this opens New post with this book picked */}
+      <Link to={`/review/${book.id}`} className="button-link">
+        {book.myRank ? "Re-rank it in a new post" : "Make a post about this book"}
       </Link>
 
       {/* <FriendRankings rankings={book.friendRankings} /> */}

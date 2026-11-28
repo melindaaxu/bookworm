@@ -50,10 +50,21 @@ db.exec(`
     book_id   INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
     position  INTEGER NOT NULL CHECK (position >= 1),   -- 1 = favorite
     ranked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f', 'now')),
+    sentiment TEXT CHECK (sentiment IN ('loved', 'fine', 'disliked')),   -- NULL if never reviewed
+    review    TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (user_id, book_id)
   );
 
   CREATE INDEX IF NOT EXISTS rankings_by_user ON rankings (user_id, position);
   CREATE INDEX IF NOT EXISTS rankings_by_time ON rankings (ranked_at);
 `);
+
+// Older databases: add the review columns without touching existing rankings
+const cols = db.prepare('PRAGMA table_info(rankings)').all().map((c) => c.name);
+if (!cols.includes('sentiment')) {
+  db.exec(`ALTER TABLE rankings ADD COLUMN sentiment TEXT CHECK (sentiment IN ('loved', 'fine', 'disliked'))`);
+}
+if (!cols.includes('review')) {
+  db.exec(`ALTER TABLE rankings ADD COLUMN review TEXT NOT NULL DEFAULT ''`);
+}
 export default db;

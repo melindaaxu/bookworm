@@ -67,6 +67,7 @@ export async function getBook(id, signal) {
     title: work.title,
     authors: authors.filter(Boolean),
     description,
+    coverId: coverId ?? null,
     coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` : null,
   };
 }

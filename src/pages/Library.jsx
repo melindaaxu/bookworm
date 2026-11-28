@@ -54,6 +54,7 @@ export default function Library() {
                 <small>
                   {book.author || "Unknown author"}
                   {book.year ? ` · ${book.year}` : ""}
+                  {` · Score ${book.score.toFixed(1)}`}
                 </small>
               </span>
             </li>

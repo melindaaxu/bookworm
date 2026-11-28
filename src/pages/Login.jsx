@@ -4,7 +4,7 @@ import { api } from '../api';
 import './login.css';
 
 export default function Login() {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
@@ -15,13 +15,13 @@ export default function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    if (!email || !password) {
-      setError('Please enter both email and password.');
+    if (!username.trim() || !password) {
+      setError('Please enter all fields before proceeding.');
       return;
     }
 
     try {
-      const { token } = await api('/login', { method: 'POST', body: { email, password } });
+      const { token } = await api('/login', { method: 'POST', body: { username, password } });
       localStorage.setItem('token', token);
       setError('');
       navigate('/', { replace: true });
@@ -38,12 +38,12 @@ export default function Login() {
 
         <input
           className="input"
-          type="email"
-          placeholder="Email"
+          type="text"
+          placeholder="Username"
           autoCapitalize="none"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
         />
         <input
           className="input"

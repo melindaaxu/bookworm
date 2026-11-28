@@ -25,6 +25,9 @@ const touch = db.prepare(`
   UPDATE rankings SET ranked_at = strftime('%Y-%m-%d %H:%M:%f', 'now')
   WHERE user_id = ? AND book_id = ?
 `);
+const setReview = db.prepare(
+  'UPDATE rankings SET sentiment = ?, review = ? WHERE user_id = ? AND book_id = ?'
+);
 const deleteRanking = db.prepare(
   'DELETE FROM rankings WHERE user_id = ? AND book_id = ?'
 );
@@ -33,7 +36,7 @@ const setPosition = db.prepare(
 );
 
 const myList = db.prepare(`
-  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position
+  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position, r.sentiment
   FROM rankings r JOIN books b ON b.id = r.book_id
   WHERE r.user_id = ?
   ORDER BY r.position
@@ -113,7 +116,8 @@ const popularPick = db.prepare(`
 
 // Put a book at a position (1 = favorite). Everything else shifts to make room.
 // Done in one transaction so the list is never left half-updated.
-const place = db.transaction((userId, bookId, position) => {
+// review is optional: { sentiment, text } from the New post form
+const place = db.transaction((userId, bookId, position, review) => {
   const ids = orderedIds
     .all(userId)
     .map((r) => r.book_id)
@@ -122,6 +126,7 @@ const place = db.transaction((userId, bookId, position) => {
   ids.splice(index, 0, bookId);
   ids.forEach((id, i) => upsertPosition.run(userId, id, i + 1));
   touch.run(userId, bookId); // only the book you placed counts as "just ranked"
+  if (review) setReview.run(review.sentiment, review.text, userId, bookId);
 });
 
 // Remove a book from your list and close the gap
@@ -132,17 +137,27 @@ const remove = db.transaction((userId, bookId) => {
 
 const clearAll = db.prepare('DELETE FROM books');
 
+// Score out of 10 from your ranking: #1 is always 10.0, the rest are spread evenly below it.
+// Example with 4 books: #1 = 10.0, #2 = 7.5, #3 = 5.0, #4 = 2.5
+const scoreFor = (position, total) => Math.round((100 * (total - position + 1)) / total) / 10;
+
 const Book = {
   save: (book) => save.get(book).id,
   findById: (id) => byId.get(id),
-  myList: (userId) => myList.all(userId),
-  myRank: (userId, bookId) => myRank.get(userId, userId, bookId) ?? null,
+  myList: (userId) => {
+    const rows = myList.all(userId);
+    return rows.map((r) => ({ ...r, score: scoreFor(r.position, rows.length) }));
+  },
+  myRank: (userId, bookId) => {
+    const rank = myRank.get(userId, userId, bookId);
+    return rank ? { ...rank, score: scoreFor(rank.position, rank.total) } : null;
+  },
   friendRankings: (userId, bookId) => friendRankings.all(userId, bookId),
   justRanked: (userId) => justRanked.get({ me: userId }) ?? null,
   friendPost: (userId) => friendPost.get({ me: userId }) ?? null,
   friendsPick: (userId) => friendsPick.get({ me: userId }) ?? null,
   popularPick: (userId) => popularPick.get({ me: userId }) ?? null,
-  place: (userId, bookId, position) => place(userId, bookId, position),
+  place: (userId, bookId, position, review) => place(userId, bookId, position, review),
   remove: (userId, bookId) => remove(userId, bookId),
   deleteAll: () => clearAll.run(),
 };

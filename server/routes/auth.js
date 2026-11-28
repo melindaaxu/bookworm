@@ -6,37 +6,50 @@ import { makeToken } from '../middleware/auth.js';
 
 const router = Router();
 
+const USERNAME_TAKEN = 'The username entered is already in use.';
+const EMAIL_TAKEN = 'An account with that email already exists.';
+
 router.post('/signup', async (req, res) => {
-  const { username, email, password } = req.body;
-  if (!username || !email || !password || String(password).length < 8) {
-    return res
-      .status(400)
-      .json({ error: 'Username, email, and a password of 8+ characters are required.' });
+  const username = String(req.body.username ?? '').trim();
+  const email = String(req.body.email ?? '').trim();
+  const password = String(req.body.password ?? '');
+  if (!username || !email || !password) {
+    return res.status(400).json({ error: 'Please enter all fields before proceeding.' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  }
+  // Case-insensitive, so "Erika" counts as taken when "erika" exists
+  if (User.findByUsername(username)) {
+    return res.status(409).json({ error: USERNAME_TAKEN });
+  }
+  if (User.findByEmail(email)) {
+    return res.status(409).json({ error: EMAIL_TAKEN });
   }
   try {
-    const passwordHash = await bcrypt.hash(String(password), 12);
-    const user = User.create({
-      username: String(username),
-      email: String(email),
-      passwordHash,
-    });
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = User.create({ username, email, passwordHash });
     res.status(201).json({ token: makeToken(user) });
   } catch (err) {
+    // Backstop if someone else claimed the name while the password was hashing
     if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-      return res.status(409).json({ error: 'Username or email already taken.' });
+      const error = err.message.includes('users.email') ? EMAIL_TAKEN : USERNAME_TAKEN;
+      return res.status(409).json({ error });
     }
     throw err;
   }
 });
 
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password required.' });
+  const username = String(req.body.username ?? '').trim();
+  const password = String(req.body.password ?? '');
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Please enter all fields before proceeding.' });
   }
-  const user = User.findByEmail(email);
-  const ok = user && (await bcrypt.compare(String(password), user.password_hash));
-  if (!ok) return res.status(401).json({ error: 'Invalid email or password.' });
+  const user = User.findByUsername(username);
+  const ok = user && (await bcrypt.compare(password, user.password_hash));
+  // Same message for an unknown username and a wrong password
+  if (!ok) return res.status(401).json({ error: 'Invalid username or password.' });
   res.json({ token: makeToken(user) });
 });
 

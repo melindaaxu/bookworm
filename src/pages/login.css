@@ -56,12 +56,6 @@
   color: var(--text);
 }
 
-.auth-page .field-label {
-  font-size: 14px;
-  color: var(--text);
-  margin-bottom: 6px;
-}
-
 .auth-page .hint-text {
   font-size: 14px;
   color: var(--text);

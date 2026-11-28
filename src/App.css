@@ -405,3 +405,20 @@ button.button-link:disabled {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
+
+.rank-skip {
+  display: block;
+  margin-bottom: 24px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rank-skip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

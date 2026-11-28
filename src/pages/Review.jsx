@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { api } from "../api";
 import BookSearch from "../components/BookSearch.jsx";
-import { getBook } from "../api/openLibrary.js";
 
 const SENTIMENTS = [
   { value: "loved", label: "I loved it" },
@@ -10,30 +10,68 @@ const SENTIMENTS = [
 ];
 
 export default function Review() {
-  const { bookId } = useParams(); // set when coming from a book page's "Create post"
+  const { bookId } = useParams(); // our database id, set when coming from a book page's "Make a post"
 
   const [book, setBook] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [sentiment, setSentiment] = useState("");
   const [text, setText] = useState("");
-  const [notice, setNotice] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const navigate = useNavigate();
 
   // Pre-select the book we came from, which also fills the search box with its title
   useEffect(() => {
     if (!bookId) return;
-    const controller = new AbortController();
-    getBook(bookId, controller.signal)
-      .then(setBook)
+    let ignore = false; // skip results that arrive after we've left this book
+
+    api(`/books/${encodeURIComponent(bookId)}`)
+      .then((saved) => {
+        if (ignore) return;
+        // Same shape as a search result, plus dbId since it's already saved
+        setBook({
+          dbId: saved.id,
+          id: saved.olKey,
+          title: saved.title,
+          authors: saved.author ? [saved.author] : [],
+          year: saved.year,
+          coverId: saved.coverId,
+          coverUrl: saved.coverId
+            ? `https://covers.openlibrary.org/b/id/${saved.coverId}-M.jpg`
+            : null,
+        });
+      })
       .catch((err) => {
-        if (err.name !== "AbortError") setLoadError(err.message);
+        if (!ignore) setLoadError(err.message);
       });
-    return () => controller.abort();
+
+    return () => {
+      ignore = true;
+    };
   }, [bookId]);
 
-  const handleSubmit = (e) => {
+  // Save the book, then rank it. The sentiment and text are saved with the ranking.
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Saving reviews isn't built yet; nothing is sent to the server
-    setNotice("Posting reviews isn't available yet.");
+    try {
+      // A book picked from search isn't saved yet; one from a book page already is
+      const id =
+        book.dbId ??
+        (
+          await api("/books", {
+            method: "POST",
+            body: {
+              olKey: book.id,
+              title: book.title,
+              author: book.authors.join(", "),
+              year: Number.isInteger(book.year) ? book.year : null,
+              coverId: Number.isInteger(book.coverId) ? book.coverId : null,
+            },
+          })
+        ).id;
+      navigate(`/rank/${id}`, { state: { sentiment, review: text.trim() } });
+    } catch (err) {
+      setSaveError(err.message);
+    }
   };
 
   return (
@@ -45,7 +83,7 @@ export default function Review() {
         defaultQuery={book?.title ?? ""}
         onSelect={(picked) => {
           setBook(picked);
-          setNotice("");
+          setSaveError("");
         }}
       />
       {loadError && <p className="error-text">{loadError}</p>}
@@ -93,7 +131,7 @@ export default function Review() {
             />
           </label>
 
-          {notice && <p>{notice}</p>}
+          {saveError && <p className="error-text">{saveError}</p>}
 
           <button type="submit" className="button-link" disabled={!sentiment}>
             Confirm

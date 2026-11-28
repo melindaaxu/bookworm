@@ -99,15 +99,21 @@ router.get('/books/:id', (req, res) => {
 
 // Put a book at a position in your list (1 = favorite). A position past the
 // end just puts it last, and the books below shift down to make room.
+// Coming from New post, it also saves how you felt (sentiment) and your review text.
 router.put('/books/:id/ranking', (req, res) => {
   const id = Number(req.params.id);
   const position = Number(req.body.position);
+  const { sentiment, review } = req.body;
   if (!Number.isInteger(id) || !Number.isInteger(position) || position < 1) {
     return res.status(400).json({ error: 'Position must be a whole number, 1 or higher.' });
   }
+  if (sentiment !== undefined && !['loved', 'fine', 'disliked'].includes(sentiment)) {
+    return res.status(400).json({ error: 'Sentiment must be loved, fine, or disliked.' });
+  }
   if (!Book.findById(id)) return res.status(404).json({ error: 'Book not found.' });
 
-  Book.place(req.userId, id, position);
+  const reviewData = sentiment ? { sentiment, text: String(review || '').slice(0, 2000) } : undefined;
+  Book.place(req.userId, id, position, reviewData);
   res.json({ ok: true });
 });
 

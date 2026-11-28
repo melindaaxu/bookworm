@@ -4,6 +4,8 @@ const create = db.prepare(
   'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)'
 );
 const byEmail = db.prepare('SELECT * FROM users WHERE email = ?');
+// Includes password_hash for login; the column is COLLATE NOCASE, so case doesn't matter
+const byUsername = db.prepare('SELECT * FROM users WHERE username = ?');
 const byId = db.prepare(
   'SELECT id, username, email, bio, created_at AS createdAt FROM users WHERE id = ?'
 );
@@ -24,6 +26,7 @@ const User = {
     return { id: Number(info.lastInsertRowid) };
   },
   findByEmail: (email) => byEmail.get(String(email).trim().toLowerCase()),
+  findByUsername: (username) => byUsername.get(String(username).trim()),
   findById: (id) => byId.get(id),
   findPublicByUsername: (username) => publicByUsername.get(String(username).trim()),
   setResetCode: (id, code, expiresAt) => setReset.run(code, expiresAt, id),
