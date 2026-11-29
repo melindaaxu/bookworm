@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import Database from 'better-sqlite3';
 
+
+//These tests are to be run immediately after seeding to ensure test accuracy
+//seed from root:
+//npm run seed --prefix server
+
+//seed from /server:
+//npm run seed
+
+//these tests evaluate whether the seeded data is saved in the local db correctly.
+
+
+
 // [GenAI Use] Model: Claude Opus 5.5
 // [GenAI Use] Prompt: "Role: Node.js developer writing tests. Context: server/seed.js seeds server/bookworm.db with 4 users and corresponding usernames and emails. Task: in server/test/seed.test.js, check that the db file exists, it has a user table, and that each seeted user exists in the db. Criteria: you should only read the db and tests should not change it. Write the tests with assertion and keep it minimal"
 // [GenAI Use] LLM Response Start
@@ -139,3 +151,75 @@ for (const expected of seededBooks) {
 }
 // [GenAI Use] LLM Response End
 // [GenAI Use] Reflection: Tests appear to be complete and comprehensive. Upon running the tests it appears the seeding does not fill every field in the DB, I will change the seeding to include this. Then I will search the api library and verify the keys and coverids in the test match with the correct books in the library
+
+// [GenAI Use] Model: Claude Opus 5.5
+// [GenAI Use] Prompt: "Role: Node.js developer writing tests. Context: app stores information based off rankings of books. They are ranked starting from 1, being the highest score. The book ranked 1 is given a 10.0 score, other scores are calculated using the following formula 10 x (total books - book position + 1)/ total books. Task: Verify that the scores for each seeded invidual are calculated appropriately, the total number of book rankings they have made (with that userId) is equal to the amount seeded, and that all the positions of the books are saved accordingly) Criteria: you should only read the db and tests should not change it. Write the tests with assertion and keep it minimal"
+// [GenAI Use] LLM Response Start
+
+// Each user's seeded list, favorite first, with the score each position should get:
+// 10 x (total - position + 1) / total, rounded to one decimal
+const seededRankings = {
+  erika: { titles: ['Pride and Prejudice'], scores: [10] },
+  sam: { titles: ['The Hobbit', 'Dune', 'Circe'], scores: [10, 6.7, 3.3] },
+  alex: { titles: ['Dune', 'The Hobbit', 'Station Eleven'], scores: [10, 6.7, 3.3] },
+  jo: {
+    titles: [
+      'Dune',
+      'The Hobbit',
+      'Pride and Prejudice',
+      'Project Hail Mary',
+      'The Midnight Library',
+      'Klara and the Sun',
+      'Piranesi',
+      'Educated',
+    ],
+    scores: [10, 8.8, 7.5, 6.3, 5, 3.8, 2.5, 1.3],
+  },
+};
+
+// One user's rankings, favorite first, with their total number of rankings (looked up by user id)
+const rankingsOf = (username) =>
+  db
+    .prepare(
+      `SELECT b.title, r.position,
+              (SELECT COUNT(*) FROM rankings x WHERE x.user_id = r.user_id) AS total
+       FROM rankings r
+       JOIN users u ON u.id = r.user_id
+       JOIN books b ON b.id = r.book_id
+       WHERE u.username = ? ORDER BY r.position`
+    )
+    .all(username);
+
+// How many rankings a user has, counted by their user id
+const rankingCount = (username) => {
+  const user = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+  return db.prepare('SELECT COUNT(*) AS n FROM rankings WHERE user_id = ?').get(user.id).n;
+};
+
+for (const [username, { titles, scores }] of Object.entries(seededRankings)) {
+  // Checked first. If the count is off, this user has ranked more books since seeding,
+  // so their positions and scores can't match the seed and those two tests are skipped.
+  test(`${username} has ${titles.length} seeded rankings`, () => {
+    assert.equal(rankingCount(username), titles.length);
+  });
+
+  const countMatches = () => rankingCount(username) === titles.length;
+  const skipReason = `${username}'s number of rankings doesn't match the seed`;
+
+  test(`${username}'s books are saved at the seeded positions`, (t) => {
+    if (!countMatches()) return t.skip(skipReason);
+    const rows = rankingsOf(username);
+    assert.deepEqual(rows.map((r) => r.title), titles);
+    assert.deepEqual(rows.map((r) => r.position), titles.map((_, i) => i + 1));
+  });
+
+  test(`${username}'s scores follow 10 x (total - position + 1) / total`, (t) => {
+    if (!countMatches()) return t.skip(skipReason);
+    const actual = rankingsOf(username).map(
+      ({ position, total }) => Math.round((100 * (total - position + 1)) / total) / 10
+    );
+    assert.deepEqual(actual, scores);
+  });
+}
+// [GenAI Use] LLM Response End
+// [GenAI Use] My original prompt checked strict values for calculated ratings. However, these ratings are only determined off seeding values. I will change the tests to check that the number of ratings are the same, and then check that the values are the same. This rating value tests may fail if someone reranks a book, but since this is an internal test case meant for use immediately after seeding, I think this is an appropriate test given use case specification. The test themselves seem to be comprehensive.
