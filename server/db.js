@@ -22,10 +22,12 @@ db.exec(`
   );
 `);
 
-// One-time upgrade: an older version of rankings (1-10 scores, or no timestamp) is replaced
-const rankingCols = db.prepare('PRAGMA table_info(rankings)').all();
-if (rankingCols.length > 0 && !rankingCols.some((c) => c.name === 'ranked_at')) {
-  db.exec('DROP TABLE rankings');
+// One-time upgrades for older versions of the rankings table
+const rankingCols = db.prepare('PRAGMA table_info(rankings)').all().map((c) => c.name);
+if (rankingCols.length > 0 && !rankingCols.includes('ranked_at')) {
+  db.exec('DROP TABLE rankings'); // very old version (1-10 scores); only test data lived here
+} else if (rankingCols.length > 0 && !rankingCols.includes('review')) {
+  db.exec("ALTER TABLE rankings ADD COLUMN review TEXT NOT NULL DEFAULT ''"); // keeps your data
 }
 
 db.exec(`
@@ -50,6 +52,7 @@ db.exec(`
     book_id   INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
     position  INTEGER NOT NULL CHECK (position >= 1),   -- 1 = favorite
     ranked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f', 'now')),
+    review    TEXT NOT NULL DEFAULT '',                  -- optional written review
     sentiment TEXT CHECK (sentiment IN ('loved', 'fine', 'disliked')),   -- NULL if never reviewed
     review    TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (user_id, book_id)

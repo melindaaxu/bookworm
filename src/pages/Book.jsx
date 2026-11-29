@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import BookInfo from '../components/BookInfo.jsx';
-// import FriendRankings from '../components/FriendRankings.jsx'; // temporarily commented out until component exists
+import FriendRankings from '../components/FriendRankings.jsx';
+import RankingList from '../components/RankingList.jsx';
+import './Book.css';
 
 export default function Book() {
   const { bookId } = useParams();
@@ -31,21 +32,26 @@ export default function Book() {
   if (error) return <p className="error-text">{error}</p>;
   if (!book) return <p>Loading…</p>;
 
+  const { myRank } = book;
+
   return (
     <>
       <BookInfo book={book} />
 
       <p>
-        {book.myRank
-          ? `Your ranking: #${book.myRank.position} of ${book.myRank.total} · Score ${book.myRank.score.toFixed(1)}`
-          : "You haven’t ranked this book yet."}
+        {myRank
+          ? `Your ranking: #${myRank.position} of ${myRank.total} · Score ${myRank.score.toFixed(1)}`
+          : 'You haven’t ranked this book yet.'}
       </p>
-      {/* Ranking only happens through a post; this opens New post with this book picked */}
-      <Link to={`/review/${book.id}`} className="button-link">
-        {book.myRank ? "Re-rank it in a new post" : "Make a post about this book"}
-      </Link>
+      {myRank?.review && <blockquote className="my-review">“{myRank.review}”</blockquote>}
 
-      {/* <FriendRankings rankings={book.friendRankings} /> */}
+      {/* Ranking happens through a post, so send people to the New post page */}
+      <Link to="/review">{myRank ? 'Post a new review' : 'Rank this book'}</Link>
+
+      <div className="book-sections">
+        <RankingList rankings={book.latestRankings} />
+        <FriendRankings rankings={book.friendRankings} />
+      </div>
     </>
   );
 }

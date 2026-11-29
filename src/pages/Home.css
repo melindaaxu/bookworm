@@ -224,6 +224,50 @@
   font-weight: 600;
 }
 
+/* ---------- Trending ---------- */
+.home .trending h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  letter-spacing: normal;
+}
+
+.home .trending .trending-sub {
+  margin: 0 0 14px;
+  color: var(--text);
+}
+
+.trending-list {
+  margin: 0;
+  padding-left: 28px;
+  color: var(--text);
+}
+
+.trending-list li {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.trending-list li:first-child {
+  border-top: none;
+}
+
+.trending-list li::marker {
+  font-weight: 700;
+}
+
+.trending-title {
+  font-weight: 600;
+}
+
+.trending-meta {
+  display: block;
+  font-size: 14px;
+}
+
+.home .trending .trending-empty {
+  margin: 0;
+}
+
 /* Phones: profile on its own row at the top right, search below it */
 @media (max-width: 560px) {
   .topbar-profile {

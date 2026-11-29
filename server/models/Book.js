@@ -43,7 +43,7 @@ const myList = db.prepare(`
 `);
 
 const myRank = db.prepare(`
-  SELECT position,
+  SELECT position, sentiment, review,
          (SELECT COUNT(*) FROM rankings WHERE user_id = ?) AS total
   FROM rankings WHERE user_id = ? AND book_id = ?
 `);
@@ -58,7 +58,31 @@ const friendRankings = db.prepare(`
   ORDER BY u.username
 `);
 
+// Everyone's most recent rankings (and reviews) of one book
+const latestRankings = db.prepare(`
+  SELECT u.username, r.position, r.sentiment, r.review,
+         (SELECT COUNT(*) FROM rankings x WHERE x.user_id = r.user_id) AS total,
+         replace(r.ranked_at, ' ', 'T') || 'Z' AS rankedAt
+  FROM rankings r JOIN users u ON u.id = r.user_id
+  WHERE r.book_id = ?
+  ORDER BY r.ranked_at DESC
+  LIMIT 10
+`);
+
 // --- feed ---
+
+// Trending = the books ranked by the most people in the past 7 days (top 10).
+// Ties go to whichever was ranked most recently.
+const trending = db.prepare(`
+  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId,
+         COUNT(*) AS recentRankings,
+         replace(MAX(r.ranked_at), ' ', 'T') || 'Z' AS lastRankedAt
+  FROM rankings r JOIN books b ON b.id = r.book_id
+  WHERE r.ranked_at >= strftime('%Y-%m-%d %H:%M:%f', 'now', '-7 days')
+  GROUP BY b.id
+  ORDER BY recentRankings DESC, MAX(r.ranked_at) DESC, b.id ASC
+  LIMIT 10
+`);
 
 // The book you ranked most recently
 const justRanked = db.prepare(`
@@ -153,6 +177,8 @@ const Book = {
     return rank ? { ...rank, score: scoreFor(rank.position, rank.total) } : null;
   },
   friendRankings: (userId, bookId) => friendRankings.all(userId, bookId),
+  latestRankings: (bookId) => latestRankings.all(bookId),
+  trending: () => trending.all(),
   justRanked: (userId) => justRanked.get({ me: userId }) ?? null,
   friendPost: (userId) => friendPost.get({ me: userId }) ?? null,
   friendsPick: (userId) => friendsPick.get({ me: userId }) ?? null,

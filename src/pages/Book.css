@@ -1,0 +1,33 @@
+.book-sections {
+  display: grid;
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.ranking-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-list li {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.ranking-list li > p {
+  margin: 0 0 4px;
+}
+
+.ranking-list .sentiment {
+  text-transform: capitalize;
+}
+
+.ranking-list blockquote,
+.my-review {
+  margin: 6px 0 0;
+  padding-left: 12px;
+  color: var(--text-h);
+  font-style: italic;
+  border-left: 3px solid var(--accent-border);
+}

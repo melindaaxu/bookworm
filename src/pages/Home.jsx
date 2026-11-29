@@ -38,7 +38,7 @@ export default function Home() {
     };
   }, []);
 
-  const { justRanked, friendPost, recommended } = feed || {};
+  const { justRanked, friendPost, recommended, trending = [] } = feed || {};
 
   return (
     <div className="home">
@@ -98,6 +98,36 @@ export default function Home() {
                 You’ve ranked every book we know about. Search above to add more.
               </EmptyCard>
             )}
+
+            {/* 4. Trending books: most ranked in the past 7 days */}
+            <section className="feed-card trending">
+              {trending.length > 0 ? (
+                <>
+                  <h2>Trending Books</h2>
+                  <p className="trending-sub">Top 10 most ranked in the past 7 days</p>
+                  <ol className="trending-list">
+                    {trending.map((b) => (
+                      <li key={b.id}>
+                        <Link to={`/books/${b.id}`} className="trending-title">
+                          {b.title}
+                        </Link>
+                        <span className="trending-meta">
+                          {[
+                            b.author,
+                            b.year,
+                            `${b.recentRankings} ${b.recentRankings === 1 ? 'ranking' : 'rankings'}`,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              ) : (
+                <h2 className="trending-empty">No Current Trending Books</h2>
+              )}
+            </section>
           </>
         )}
       </div>
