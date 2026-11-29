@@ -40,7 +40,7 @@ const when = db.prepare(`
   WHERE user_id = ? AND book_id = ?
 `);
 const rank = (user, book, position, ago, review) => {
-  Book.place(user.id, book, position, review ? { sentiment: 'liked', text: review } : undefined);
+  Book.place(user.id, book, position, review ? { sentiment: 'loved', text: review } : undefined);
   when.run(ago, user.id, book);
 };
 

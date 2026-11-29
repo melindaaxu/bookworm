@@ -52,7 +52,6 @@ db.exec(`
     book_id   INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
     position  INTEGER NOT NULL CHECK (position >= 1),   -- 1 = favorite
     ranked_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f', 'now')),
-    review    TEXT NOT NULL DEFAULT '',                  -- optional written review
     sentiment TEXT CHECK (sentiment IN ('loved', 'fine', 'disliked')),   -- NULL if never reviewed
     review    TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (user_id, book_id)
