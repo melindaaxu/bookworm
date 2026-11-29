@@ -19,7 +19,6 @@ const jo = User.create({ username: 'jo', email: 'jo@test.com', passwordHash: pas
 const befriend = db.prepare('INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)');
 befriend.run(erika.id, sam.id);
 befriend.run(erika.id, alex.id);
-befriend.run(jo.id, alex.id);
 befriend.run(sam.id, erika.id);
 
 // genai added olkey and coverId identification, other fields added by human

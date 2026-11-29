@@ -5,11 +5,18 @@ import Database from 'better-sqlite3';
 
 
 //These tests are to be run immediately after seeding to ensure test accuracy
+
 //seed from root:
 //npm run seed --prefix server
 
 //seed from /server:
 //npm run seed
+
+//run tests from root:
+//npm test --prefix server
+
+//run test from /server:
+//npm test
 
 //these tests evaluate whether the seeded data is saved in the local db correctly.
 
@@ -68,8 +75,7 @@ const seededFriendships = [
   { user: 'erika', friend: 'sam' },
   { user: 'erika', friend: 'alex' },
 //human
-  { user: 'jo', friend: 'alex' },
-  { user: 'sam', friend: 'erika' }
+  { user: 'sam', friend: 'erika' },
 ];
 
 test('database has a friendships table', () => {
@@ -102,6 +108,8 @@ for (const { user, friend } of seededFriendships) {
 const notSeededFriendships = [
   { user: 'alex', friend: 'erika' },
   { user: 'alex', friend: 'jo' },
+
+  { user: 'jo', friend: 'alex'},
 ];
 
 for (const { user, friend } of notSeededFriendships) {
