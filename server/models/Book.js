@@ -176,8 +176,12 @@ const Book = {
     const rank = myRank.get(userId, userId, bookId);
     return rank ? { ...rank, score: scoreFor(rank.position, rank.total) } : null;
   },
-  friendRankings: (userId, bookId) => friendRankings.all(userId, bookId),
-  latestRankings: (bookId) => latestRankings.all(bookId),
+  // Only people you follow, with their rating, highest rating first (ties: A to Z)
+  friendRankings: (userId, bookId) =>
+    friendRankings
+      .all(userId, bookId)
+      .map((r) => ({ ...r, score: scoreFor(r.position, r.total) }))
+      .sort((a, b) => b.score - a.score || a.username.localeCompare(b.username)),  latestRankings: (bookId) => latestRankings.all(bookId),
   trending: () => trending.all(),
   justRanked: (userId) => justRanked.get({ me: userId }) ?? null,
   friendPost: (userId) => friendPost.get({ me: userId }) ?? null,
