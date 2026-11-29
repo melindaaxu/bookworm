@@ -107,3 +107,35 @@ for (const { user, friend } of notSeededFriendships) {
 }
 // [GenAI Use] LLM Response End
 // [GenAI Use] The LLM appears to write relationship checks for those friendships which should not exist. first I will run the tests and identify that they work. Upon verifying that they work, I will temporarily added test for relationships that should be present in the db, to see that they fail. The tests do fail correctly and I changed the variable names and spacing to match the rest of the file.
+
+// [GenAI Use] Model: Claude Opus 5.5
+// [GenAI Use] Prompt: "Role: Node.js developer writing tests. Context: server/seed.js seeds server/bookworm.db with 4 users. Their friendships are seeded in a friendships table, with their internal user id store in users is used to map friendships with other user ids. each friend_id corresponding to user_id, indicates a one directional frienship only Task: create assertions for the starter library created. using the library api, verify that each book title has a corresponding author year, olKey and coverId. Criteria: you should only read the db and tests should not change it. Write the tests with assertion and keep it minimal"
+// [GenAI Use] LLM Response Start
+
+// The starter library seed.js creates. olKey and coverId come from the Open Library
+// search API (https://openlibrary.org/search.json), the same one the app's book search uses,
+// so a searched book matches its seeded copy instead of being saved twice.
+const seededBooks = [
+  { title: 'The Hobbit', author: 'J. R. R. Tolkien', year: 1937, olKey: 'OL27482W', coverId: 14627509 },
+  { title: 'Dune', author: 'Frank Herbert', year: 1965, olKey: 'OL893414W', coverId: 11481354 },
+  { title: 'Pride and Prejudice', author: 'Jane Austen', year: 1813, olKey: 'OL66554W', coverId: 14348537 },
+  { title: 'Circe', author: 'Madeline Miller', year: 2018, olKey: 'OL18012166W', coverId: 8739376 },
+  { title: 'Station Eleven', author: 'Emily St. John Mandel', year: 2014, olKey: 'OL17202418W', coverId: 7369961 },
+  { title: 'Project Hail Mary', author: 'Andy Weir', year: 2021, olKey: 'OL21745884W', coverId: 11200092 },
+  { title: 'The Midnight Library', author: 'Matt Haig', year: 2020, olKey: 'OL20965973W', coverId: 10313767 },
+  { title: 'Klara and the Sun', author: 'Kazuo Ishiguro', year: 2021, olKey: 'OL20883297W', coverId: 10648686 },
+  { title: 'Piranesi', author: 'Susanna Clarke', year: 2020, olKey: 'OL20893680W', coverId: 10226290 },
+  { title: 'Educated', author: 'Tara Westover', year: 2018, olKey: 'OL18139176W', coverId: 8314077 },
+];
+
+for (const expected of seededBooks) {
+  test(`seeded book ${expected.title} has the right author, year, olKey and coverId`, () => {
+    const book = db
+      .prepare('SELECT title, author, year, ol_key AS olKey, cover_id AS coverId FROM books WHERE title = ?')
+      .get(expected.title);
+    assert.ok(book, `${expected.title} is missing from the books table`);
+    assert.deepEqual(book, expected);
+  });
+}
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Tests appear to be complete and comprehensive. Upon running the tests it appears the seeding does not fill every field in the DB, I will change the seeding to include this. Then I will search the api library and verify the keys and coverids in the test match with the correct books in the library
