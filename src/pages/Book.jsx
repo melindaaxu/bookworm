@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import BookInfo from '../components/BookInfo.jsx';
-import FriendRankings from '../components/FriendRankings.jsx';
+// import FriendRankings from '../components/FriendRankings.jsx'; // commented out until the component is committed
 import RankingList from '../components/RankingList.jsx';
 import './Book.css';
 
@@ -50,7 +50,7 @@ export default function Book() {
 
       <div className="book-sections">
         <RankingList rankings={book.latestRankings} />
-        <FriendRankings rankings={book.friendRankings} />
+        {/* <FriendRankings rankings={book.friendRankings} /> */}
       </div>
     </>
   );

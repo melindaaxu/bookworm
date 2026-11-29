@@ -1,4 +1,4 @@
-import { timeAgo } from '../timeAgo.js';
+import { timeAgo } from '../timePassed.js';
 
 // The newest rankings (and written reviews) of one book, from everyone
 export default function RankingList({ rankings }) {
