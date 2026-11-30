@@ -37,19 +37,19 @@
   width: 100%;
   padding: 10px 16px;
   font: inherit;
-  color: var(--bar-text);
-  background: var(--bar-field);
-  border: 1px solid transparent;
-  border-radius: 999px;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--text); /* the box around the search bar */
+  border-radius: 8px;
 }
 
 .home .topbar input[type='search']::placeholder {
-  color: rgba(246, 239, 227, 0.6);
+  color: var(--text);
 }
 
 .home .topbar input[type='search']:focus {
   outline: none;
-  border-color: var(--bar-accent);
+  border-color: var(--accent);
 }
 
 /* Results drop down over the page, just under the search box */
@@ -104,6 +104,11 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* Book titles in the results: black, since the dropdown is always light */
+.home .topbar .search-text strong {
+  color: #000;
 }
 
 .home .topbar .search-text small {
