@@ -27,6 +27,11 @@ export default function Review() {
     api(`/books/${encodeURIComponent(bookId)}`)
       .then((saved) => {
         if (ignore) return;
+        // Re-ranking: start from what you said last time
+        if (saved.myRank) {
+          setSentiment(saved.myRank.sentiment ?? "");
+          setText(saved.myRank.review ?? "");
+        }
         // Same shape as a search result, plus dbId since it's already saved
         setBook({
           dbId: saved.id,

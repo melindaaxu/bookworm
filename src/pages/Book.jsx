@@ -63,8 +63,8 @@ export default function Book() {
         </button>
       )}
 
-      {/* Ranking happens through a post, so send people to the New post page */}
-      <Link to="/review">{myRank ? 'Post a new review' : 'Rank this book'}</Link>
+      {/* Ranking happens through a post: this opens New post with this book already picked */}
+      <Link to={`/review/${book.id}`}>{myRank ? 'Re-rank this book' : 'Rank this book'}</Link>
 
       <div className="book-sections">
         <RankingList rankings={book.latestRankings} />
