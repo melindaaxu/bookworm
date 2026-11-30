@@ -52,3 +52,19 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.remove-review {
+  display: block;
+  margin: 8px 0 16px;
+  padding: 6px 14px;
+  border: 1px solid #c0392b;
+  border-radius: 6px;
+  background: none;
+  color: #c0392b;
+  font: inherit;
+  cursor: pointer;
+}
+
+.remove-review:hover {
+  background: #c0392b;
+  color: #fff;
+}

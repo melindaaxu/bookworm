@@ -29,6 +29,19 @@ export default function Book() {
     };
   }, [bookId]);
 
+  // Take this book off your list (its review goes with it). The books below move up one.
+  const removeReview = async () => {
+    if (!window.confirm(`Remove your review of ${book.title}? This also takes it off your ranked list.`)) {
+      return; // canceled: nothing changes
+    }
+    try {
+      await api(`/books/${book.id}/ranking`, { method: 'DELETE' });
+      setBook(await api(`/books/${book.id}`)); // reload so the page shows it's no longer ranked
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   if (error) return <p className="error-text">{error}</p>;
   if (!book) return <p>Loading…</p>;
 
@@ -44,6 +57,11 @@ export default function Book() {
           : 'You haven’t ranked this book yet.'}
       </p>
       {myRank?.review && <blockquote className="my-review">“{myRank.review}”</blockquote>}
+      {myRank && (
+        <button type="button" className="remove-review" onClick={removeReview}>
+          Remove review
+        </button>
+      )}
 
       {/* Ranking happens through a post, so send people to the New post page */}
       <Link to="/review">{myRank ? 'Post a new review' : 'Rank this book'}</Link>
