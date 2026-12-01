@@ -18,9 +18,18 @@ db.exec(`
     bio           TEXT NOT NULL DEFAULT '',
     reset_code    TEXT,
     reset_expires INTEGER,
+    guide_done    INTEGER NOT NULL DEFAULT 0 CHECK (guide_done IN (0, 1)), -- 1 after the guide is dismissed or completed
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 `);
+
+// One-time upgrade for older versions of users table
+
+const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+if (!userCols.includes('guide_done')){
+  db.exec('ALTER TABLE users ADD COLUMN guide_done INTEGER NOT NULL DEFAULT 0 CHECK (guide_done IN (0, 1))');
+}
+
 
 // One-time upgrades for older versions of the rankings table
 const rankingCols = db.prepare('PRAGMA table_info(rankings)').all().map((c) => c.name);
