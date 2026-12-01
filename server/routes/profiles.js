@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import User from '../models/User.js';
+import Book from '../models/Book.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -20,6 +21,7 @@ router.get('/profiles/:username', requireAuth, (req, res) => {
     ...user,
     isMe: id === req.userId,
     following: User.isFollowing(req.userId, id),
+    rankings: Book.myList(id),
   });
 });
 
