@@ -70,7 +70,6 @@ export default function Friends() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        {/* <button type="submit" className="button-link">Search </button> */}
       </div>
 
       {visibleResults && visibleResults.length === 0 && <p>No readers found.</p>}
