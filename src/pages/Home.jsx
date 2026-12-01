@@ -5,6 +5,7 @@ import BookSearch from '../components/BookSearch.jsx';
 import FeedCard from '../components/FeedCard.jsx';
 import { timeAgo } from '../timePassed.js';
 import './Home.css';
+import QuickStartGuide from '../components/QuickStartGuide.jsx';
 
 function EmptyCard({ label, children }) {
   return (
@@ -40,8 +41,19 @@ export default function Home() {
 
   const { justRanked, friendPost, recommended, trending = [] } = feed || {};
 
+
+  // sets guide to be done so it is not shown again
+  //if setting guide_done to 1 fails, log an error and the guide will end up showing again
+  const finishGuide = () => {
+    setMe((current) => ({ ...current, guideDone: 1}));
+    api('/me/guide', { method: 'PUT' }).catch((err) => console.error('could not save guide status:', err.message));
+  }
+
   return (
     <div className="home">
+      {me && !me.guideDone && <QuickStartGuide onFinish={finishGuide} />}
+
+
       {/* Top bar: search on the left, your profile on the right */}
       <header className="topbar">
         <BookSearch />

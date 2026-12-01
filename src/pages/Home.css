@@ -295,3 +295,67 @@
     max-width: none;
   }
 }
+
+/* --- Quick start guide popup --- */
+
+/* [GenAI Use] Model: Claude Opus 5.5 */
+/* [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search and rank books, and a guide is automatically shown to them on the home page if they have not completed the guide previously. The guide is a popup in src/components/QuickStartGuide.jsx that shows one step at a time. Task: in src/pages/Home.css, add styles for the guide so that it appears as a popup in the middle of the screen with the rest of the page dimmed behind it. The Next and Done buttons should stand out more than the Skip button. Criteria: use the existing colors and styles from the rest of the site so it matches, and do not add a new CSS file. Write the code and keep it minimal." */
+/* [GenAI Use] LLM Response Start */
+
+/* Dims the page and centers the popup on top of it */
+.guide-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 6, 13, 0.55);
+}
+
+.guide {
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.guide .guide-count {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.guide h2 {
+  margin: 8px 0;
+  color: var(--text-h);
+}
+
+.guide-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.guide-actions button {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Next / Done stands out; Skip stays plain */
+.guide-actions button:last-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] I have viewed the guide on the app and the css styling appears to work correctly and indeed stays in the center of the screen with background dimmed*/
