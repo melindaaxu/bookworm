@@ -13,6 +13,9 @@ import "./App.css";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
 export default function App() {
+  // [GenAI Use] Model: Claude Opus 5.5
+  // [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search and rank books, and users stay logged in with a token saved in the browser. Task: in src/App.jsx, make the nav bar show only log in and sign up when not logged in. Log out should remove the token and take them to the login page. Criteria: Write the code and keep it minimal."
+  // [GenAI Use] LLM Response Start
   // Re-read the token on every page change so the nav matches login state
   useLocation();
   const navigate = useNavigate();
@@ -22,12 +25,15 @@ export default function App() {
     localStorage.removeItem("token");
     navigate("/login", { replace: true });
   };
+  // [GenAI Use] LLM Response End
 
   return (
     <>
       <header className="site-header">
         <Link to="/" className="brand">Bookworm</Link>
         <nav aria-label="Main navigation">
+          {/* [GenAI Use] Model: Claude Opus 5.5 (same prompt as the token and log out code above) */}
+          {/* [GenAI Use] LLM Response Start */}
           {loggedIn ? (
             <>
               <NavLink to="/" end>Home</NavLink>
@@ -42,6 +48,8 @@ export default function App() {
               <NavLink to="/signup">Sign up</NavLink>
             </>
           )}
+          {/* [GenAI Use] LLM Response End */}
+          {/* [GenAI Use] Reflection: setting the token makes sense I wasn't sure on the syntax to do so previously. Nav buttons still work, and when im not logged in, it correctly only shows log in and sign in */}
         </nav>
       </header>
       <main className="page">
