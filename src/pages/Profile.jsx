@@ -66,6 +66,34 @@ export default function Profile() {
                         {profile.following ? "Unfollow" : "Follow"}
                     </button>
                 )}
+
+                <h2 className="profile-rankings-title">Ranked books</h2>
+                {profile.rankings.length === 0 ? (
+                    <p>
+                        {profile.isMe ? "You haven't ranked any books yet."
+                        : `${profile.username} hasn't ranked any books yet.`}
+                    </p>
+                ) : (
+                    <ol className="library-list">
+                        {profile.rankings.map((book) => (
+                            <li key={book.id}>
+                                <span className="library-rank">{book.position}</span>
+                                {book.coverId ? (
+                                    <img
+                                        src={`https://covers.openlibrary.org/b/id/${book.coverId}-S.jpg`}
+                                        alt=""
+                                    />
+                                ) : (
+                                    <span className="search-thumb-empty" />
+                                )}
+                                <span className="search-text">
+                                    <Link to={`/books/${book.id}`}>{book.title}</Link>
+                                    <small>{book.author || "Unknown author"}</small>
+                                </span>
+                            </li>
+                        ))}
+                    </ol>
+                )}
             </>
             )}
         </>
