@@ -12,6 +12,23 @@ const byId = db.prepare(
 const publicByUsername = db.prepare(
   'SELECT username, bio, created_at AS createdAt FROM users WHERE username = ?'
 );
+// Usernames containing the search text 
+const searchUsers = db.prepare(
+  `SELECT username, bio FROM users
+  WHERE username LIKE ? ESCAPE '\\'
+  ORDER BY username LIMIT 20`
+);
+const idOf = db.prepare('SELECT id FROM users WHERE username = ?');
+// A friendships row means "user_id follows friend_id"
+const followingOf = db.prepare(
+  `SELECT u.username, u.bio FROM friendships f
+  JOIN users u ON u.id = f.friend_id
+  WHERE f.user_id = ?
+  ORDER BY u.username`
+);
+const followRow = db.prepare('SELECT 1 FROM friendships WHERE user_id = ? AND friend_id = ?');
+const addFollow = db.prepare('INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)');
+const removeFollow = db.prepare('DELETE FROM friendships WHERE user_id = ? AND friend_id = ?');
 const setReset = db.prepare(
   'UPDATE users SET reset_code = ?, reset_expires = ? WHERE id = ?'
 );
@@ -29,6 +46,16 @@ const User = {
   findByUsername: (username) => byUsername.get(String(username).trim()),
   findById: (id) => byId.get(id),
   findPublicByUsername: (username) => publicByUsername.get(String(username).trim()),
+  search(text) {
+    // Escape % and _ so they're matched literally
+    const safe = String(text).trim().replace(/[\\%_]/g, '\\$&');
+    return searchUsers.all(`%${safe}%`);
+  },
+  idByUsername: (username) => idOf.get(String(username).trim())?.id,
+  following: (userId) => followingOf.all(userId),
+  isFollowing: (userId, targetId) => Boolean(followRow.get(userId, targetId)),
+  follow: (userId, targetId) => addFollow.run(userId, targetId),
+  unfollow: (userId, targetId) => removeFollow.run(userId, targetId).changes > 0,
   setResetCode: (id, code, expiresAt) => setReset.run(code, expiresAt, id),
   setPassword: (id, passwordHash) => setPassword.run(passwordHash, id),
   deleteAll: () => clearAll.run(),
