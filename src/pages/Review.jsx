@@ -3,6 +3,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import BookSearch from "../components/BookSearch.jsx";
 
+
+// [GenAI Use] Model: Claude Opus 5.5
+// [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search for books using Open Library and rank them. Users make a post about a book they have read, which is then used to rank it in their list. Task: in src/pages/Review.jsx, create the UI for the page where users make a post. It should use the existing BookSearch component to pick a book, then show the chosen book's cover, title, and authors. Below that, show options for how they felt about the book (loved, fine, or disliked), a text box to optionally write their thoughts, and a Confirm button. Criteria: match the styling of the rest of the site. Write the code and keep it minimal."
+// [GenAI Use] LLM Response Start
 const SENTIMENTS = [
   { value: "loved", label: "I loved it" },
   { value: "fine", label: "It was fine" },
@@ -18,6 +22,8 @@ export default function Review() {
   const [text, setText] = useState("");
   const [saveError, setSaveError] = useState("");
   const navigate = useNavigate();
+
+ 
 
   // Pre-select the book we came from, which also fills the search box with its title
   useEffect(() => {
@@ -79,9 +85,7 @@ export default function Review() {
     }
   };
 
-  // [GenAI Use] Model: Claude Opus 5.5
-  // [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search for books using Open Library and rank them. Users make a post about a book they have read, which is then used to rank it in their list. Task: in src/pages/Review.jsx, create the UI for the page where users make a post. It should use the existing BookSearch component to pick a book, then show the chosen book's cover, title, and authors. Below that, show options for how they felt about the book (loved, fine, or disliked), a text box to optionally write their thoughts, and a Confirm button. Criteria: match the styling of the rest of the site. Write the code and keep it minimal."
-  // [GenAI Use] LLM Response Start
+
   return (
     <>
       <h1>Create a post</h1>
@@ -149,5 +153,5 @@ export default function Review() {
     </>
   );
   // [GenAI Use] LLM Response End
-  // [GenAI Use] Reflection: Code was a good jumping off point, but I changed the arrangment of some of the elements within ui. Based off testing, the code correctly made a form to submit a review that allows submission upon a sentiment with an optional statement
+  // [GenAI Use] Reflection: Code was a good jumping off point, but I changed the arrangment of some of the elements within ui. Based off testing, the code correctly made a form to submit a review that allows submission upon a sentiment with an optional statement. Also Melinda later rewrote book loading in useEFfect and body of handleSubmit
 }

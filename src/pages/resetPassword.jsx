@@ -36,7 +36,7 @@ export default function ResetPassword() {
   return (
     <div className="auth-page">
       {step === 1 ? (
-        /* STEP 1 FORM: enter email */
+        /* enter email */
         <form className="form-container" onSubmit={handleEmail}>
           <h1 className="logo-text">Reset your password</h1>
           <p className="subtitle-text">Enter the email you signed up with</p>
@@ -56,11 +56,11 @@ export default function ResetPassword() {
           <BackToLogin navigate={navigate} />
         </form>
       ) : (
-        /* STEP 2 FORM: enter code and new password */
+        /* enter code and new password */
         <form className="form-container" onSubmit={handleSetPassword}>
           <h1 className="logo-text">Reset your password</h1>
           <p className="subtitle-text">Enter your code and a new password</p>
-          {/* No email service yet: the server prints the code in its terminal */}
+          {/* server prints the code in its terminal */}
           <p className="hint-text">Your 6-digit code is printed in the server terminal.</p>
 
           <input

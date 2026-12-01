@@ -10,7 +10,7 @@ export default function SignUp(){
     const [error, setError] = React.useState('');
     const navigate = useNavigate();
 
-    // Already logged in: skip the sign-up form
+    // Already logged in, skip the sign-up form
     if (localStorage.getItem('token')) return <Navigate to="/" replace />;
 
     const handleSignUp = async (e) => {

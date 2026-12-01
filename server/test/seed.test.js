@@ -230,4 +230,4 @@ for (const [username, { titles, scores }] of Object.entries(seededRankings)) {
   });
 }
 // [GenAI Use] LLM Response End
-// [GenAI Use] My original prompt checked strict values for calculated ratings. However, these ratings are only determined off seeding values. I will change the tests to check that the number of ratings are the same, and then check that the values are the same. This rating value tests may fail if someone reranks a book, but since this is an internal test case meant for use immediately after seeding, I think this is an appropriate test given use case specification. The test themselves seem to be comprehensive.
+// [GenAI Use] Reflection: My original prompt checked strict values for calculated ratings. However, these ratings are only determined off seeding values. I will change the tests to check that the number of ratings are the same, and then check that the values are the same. This rating value tests may fail if someone reranks a book, but since this is an internal test case meant for use immediately after seeding, I think this is an appropriate test given use case specification. The test themselves seem to be comprehensive.

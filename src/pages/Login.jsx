@@ -9,7 +9,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  // Already logged in: skip the login form
+  // Already logged in, skip the login form
   if (localStorage.getItem('token')) return <Navigate to="/" replace />;
 
   const handleLogin = async (e) => {
