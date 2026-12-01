@@ -37,4 +37,4 @@ test('User.completeGuide sets guide_done to 1', () => {
   assert.equal(User.findById(id).guideDone, 1);
 });
 // [GenAI Use] LLM Response End
-// Code for tests appear to be adequate in checking that the newly created user initially has guide_done set to 0. The second test made me realize I will have to change findById to return a guideDone property as well, since we retrieve users from db by ID. Tests for value after setting guide appear to be correct.
+// [GenAI Use] Reflection: Code for tests appear to be adequate in checking that the newly created user initially has guide_done set to 0. The second test made me realize I will have to change findById to return a guideDone property as well, since we retrieve users from db by ID. Tests for value after setting guide appear to be correct.
