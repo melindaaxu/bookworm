@@ -36,7 +36,8 @@ const setPosition = db.prepare(
 );
 
 const myList = db.prepare(`
-  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position, r.sentiment
+  SELECT b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position, r.sentiment,
+         replace(r.ranked_at, ' ', 'T') || 'Z' AS rankedAt
   FROM rankings r JOIN books b ON b.id = r.book_id
   WHERE r.user_id = ?
   ORDER BY r.position
@@ -44,6 +45,7 @@ const myList = db.prepare(`
 
 const myRank = db.prepare(`
   SELECT position, sentiment, review,
+         replace(ranked_at, ' ', 'T') || 'Z' AS rankedAt,
          (SELECT COUNT(*) FROM rankings WHERE user_id = ?) AS total
   FROM rankings WHERE user_id = ? AND book_id = ?
 `);

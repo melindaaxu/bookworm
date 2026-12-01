@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { formatDateTime } from "../formatDate.js";
 
 import { api } from "../api";
 
@@ -55,6 +56,7 @@ export default function Library() {
                   {book.author || "Unknown author"}
                   {book.year ? ` · ${book.year}` : ""}
                   {` · Score ${book.score.toFixed(1)}`}
+                  {book.rankedAt && ` · Posted ${formatDateTime(book.rankedAt)}`}
                 </small>
               </span>
             </li>

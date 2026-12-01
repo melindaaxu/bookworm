@@ -32,6 +32,11 @@
   border-left: 3px solid var(--accent-border);
 }
 
+.posted-on {
+  color: var(--text);
+  font-size: 14px;
+}
+
 /* ---------- Friends' rankings ---------- */
 .friend-rankings ul {
   max-width: 360px;

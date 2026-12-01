@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import BookInfo from '../components/BookInfo.jsx';
-import FriendRankings from '../components/FriendRankings.jsx'; // commented out until the component is committed
+import FriendRankings from '../components/FriendRankings.jsx';
 import RankingList from '../components/RankingList.jsx';
+import { formatDateTime } from '../formatDate.js';
 import './Book.css';
 
 export default function Book() {
@@ -57,6 +58,11 @@ export default function Book() {
           : 'You haven’t ranked this book yet.'}
       </p>
       {myRank?.review && <blockquote className="my-review">“{myRank.review}”</blockquote>}
+      {myRank?.rankedAt && (
+        <p className="posted-on">
+          Posted on <time dateTime={myRank.rankedAt}>{formatDateTime(myRank.rankedAt)}</time>
+        </p>
+      )}
       {myRank && (
         <button type="button" className="remove-review" onClick={removeReview}>
           Remove review
