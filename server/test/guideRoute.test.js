@@ -83,3 +83,16 @@ test('GET /api/me returns 401 when not logged in', async () => {
   const res = await request('GET', '/me', false);
   assert.equal(res.status, 401);
 });
+
+test('GET /api/me doesnt return password hash', async() => {
+  const res = await request('GET', '/me', true);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.password_hash, undefined);
+});
+
+test('PUT /api/me/guide a second time still returns 200 and keeps guide_done at 1', async () => {
+  const res = await request('PUT', '/me/guide', true);
+  assert.equal(res.status, 200);
+  assert.equal(guideDone(user.id), 1);
+});
