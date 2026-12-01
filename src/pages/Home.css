@@ -359,3 +359,15 @@
 }
 /* [GenAI Use] LLM Response End */
 /* [GenAI Use] I have viewed the guide on the app and the css styling appears to work correctly and indeed stays in the center of the screen with background dimmed*/
+
+.help-button {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  color: #fff;
+}
