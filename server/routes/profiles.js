@@ -18,4 +18,10 @@ router.get('/profiles/:username', requireAuth, (req, res) => {
   res.json(user);
 });
 
+// Mark quick start guide as done for a user that is logged in
+router.put('/me/guide', requireAuth, (req, res) => {
+  User.completeGuide(req.userId);
+  res.json({ ok: true })
+})
+
 export default router;
