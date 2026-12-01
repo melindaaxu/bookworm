@@ -3,9 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { searchBooks } from "../api/openLibrary.js";
 
-const MIN_CHARS = 3; // Open Library rejects shorter queries (422 "Query too short")
+const MIN_CHARS = 3; // only try to find results after a minimum number of characters are typed
 const DELAY_MS = 300; // wait for a pause in typing before searching
 const LIMIT = 8; // how many matches the dropdown shows
+
 
 // Search-as-you-type box with a dropdown of matching books.
 // onSelect: if given, picking a result calls onSelect(book); otherwise it opens the book page.
@@ -26,6 +27,9 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
 
   const q = query.trim();
 
+  // [GenAI Use] Model: Claude Opus 5.5
+  // [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search for books using Open Library and rank them. The current search implementation requires fully typing in a book name, then pressing search and awaiting results. Task: in src/components/BookSearch.jsx, in addition to being able to search this way, add a dropdown that appears and fills automatically with results as the user is typing. Require at least 3 characters so the query does not try to fill when only a few letters have been typed, and wait 300 ms after typing stops so it does not search after every keystroke. Show 8 books in the dropdown at a time. Criteria: picking a book from the dropdown should open that book, and the search should be usable from both the home page and the review page. Write the code and keep it minimal."
+  // [GenAI Use] LLM Response Start
   useEffect(() => {
     if (!typed || q.length < MIN_CHARS) return;
     // Each keystroke cancels the previous timer and request, so only the latest query runs
@@ -48,6 +52,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
       controller.abort();
     };
   }, [q, typed]);
+  // [GenAI Use] LLM Response End
 
   const choose = async (book) => {
     setSaveError(""); // <-- FIX 2: clear any old error
@@ -76,6 +81,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
     }
   };
 
+  //arrow controls for searching
   const handleKeyDown = (e) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -126,6 +132,8 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
           </div>
         )}
 
+        {/* [GenAI Use] Model: Claude Opus 5.5 (same prompt as the search effect above) */}
+        {/* [GenAI Use] LLM Response Start */}
         {showDropdown && (
           <div className="search-dropdown">
             {status === "loading" && <p className="search-status">Searching...</p>}
@@ -165,6 +173,8 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
             )}
           </div>
         )}
+        {/* [GenAI Use] LLM Response End */}
+        {/* [GenAi Use] Reflection: After testing the book search implementation , the code appears to fufill the requirements  I am looking for, changed variable names to better fit style of the project*/}
       </div>
     </section>
   );
