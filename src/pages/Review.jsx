@@ -89,6 +89,7 @@ export default function Review() {
       <BookSearch
         key={book?.id ?? "none"} // reset the box to the chosen book's title when it changes
         defaultQuery={book?.title ?? ""}
+        showFilters={!book} // hide filters once a book is picked for ranking
         onSelect={(picked) => {
           setBook(picked);
           setSaveError("");

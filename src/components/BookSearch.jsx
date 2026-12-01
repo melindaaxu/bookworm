@@ -29,7 +29,8 @@ const DATES = [
 // Search-as-you-type box with a dropdown of matching books.
 // onSelect: if given, picking a result calls onSelect(book); otherwise it opens the book page.
 // defaultQuery: text to pre-fill the box with (doesn't trigger a search by itself).
-export default function BookSearch({ onSelect, defaultQuery = "" }) {
+// showFilters: whether to show the genre/length/year dropdowns (default true).
+export default function BookSearch({ onSelect, defaultQuery = "", showFilters = true }) {
   const navigate = useNavigate();
   const id = useId();
   const listId = `${id}-list`;
@@ -209,6 +210,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
         {/* [GenAi Use] Reflection: After testing the book search implementation , the code appears to fufill the requirements  I am looking for, changed variable names to better fit style of the project*/}
       </div>
 
+      {showFilters && (
       <div className="search-filters">
         <select aria-label="Genre" value={genre} onChange={(e) => { setGenre(e.target.value); inputRef.current.focus(); }}>
           <option value="">Any genre</option>
@@ -221,6 +223,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
           {DATES.map(([value, label]) => <option key={label} value={value}>{label}</option>)}
         </select>
       </div>
+      )}
     </section>
   );
 }
