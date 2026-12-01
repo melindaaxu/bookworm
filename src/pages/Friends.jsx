@@ -25,23 +25,10 @@ export default function Friends() {
     };
   }, []);
 
-  // const handleSearch = async (e) => {
-  //   e.preventDefault();
-  //   const q = query.trim();
-  //   if (!q) return;
-
-  //   try {
-  //     setResults(await api(`/profiles?q=${encodeURIComponent(q)}`));
-  //     setError("");
-  //   } catch (err) {
-  //     setError(err.message);
-  //   }
-  // };
-
   // Search as you type, only once typing pauses for 300ms
   useEffect(()=> {
     const q = query.trim();
-    if (!q) return; // empty box: nothing to serach
+    if (!q) return; // empty box: nothing to search
 
     let ignore = false;
     const timer = setTimeout(() => {

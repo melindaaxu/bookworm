@@ -52,7 +52,7 @@ router.post('/profiles/:username/follow', requireAuth, (req, res) => {
 router.delete('/profiles/:username/follow', requireAuth, (req, res) => {
   const targetId = User.idByUsername(req.params.username);
   if (!targetId) return res.status(404).json({ error: 'Profile not found.'});
-  if (!User.unfollow(req.userId, targetId)) {
+  if (!User.isFollowing(req.userId, targetId)) {
     return res.status(404).json({ error: "You don't follow this reader."});
   }
   User.unfollow(req.userId, targetId);
