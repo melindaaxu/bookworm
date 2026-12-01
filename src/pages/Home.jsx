@@ -20,6 +20,7 @@ export default function Home() {
   const [me, setMe] = useState(null);
   const [feed, setFeed] = useState(null);
   const [error, setError] = useState('');
+  const [helpOpen, setHelpOpen] = useState(false); //true when guide is reopened with the help button
 
   useEffect(() => {
     let ignore = false;
@@ -45,13 +46,19 @@ export default function Home() {
   // sets guide to be done so it is not shown again
   //if setting guide_done to 1 fails, log an error and the guide will end up showing again
   const finishGuide = () => {
+    setHelpOpen(false);
+    if (me.guideDone) return; // if guide is done it was reopened with help and so we do not need to change the value of guide_done in db
     setMe((current) => ({ ...current, guideDone: 1}));
     api('/me/guide', { method: 'PUT' }).catch((err) => console.error('could not save guide status:', err.message));
   }
 
   return (
     <div className="home">
-      {me && !me.guideDone && <QuickStartGuide onFinish={finishGuide} />}
+      {me && (!me.guideDone || helpOpen) && <QuickStartGuide onFinish={finishGuide} />}
+
+      <button type = "button" className="help-button" onClick={() => setHelpOpen(true)}>
+        Help
+      </button>
 
 
       {/* Top bar: search on the left, your profile on the right */}
