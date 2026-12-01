@@ -21,6 +21,11 @@ befriend.run(erika.id, sam.id);
 befriend.run(erika.id, alex.id);
 befriend.run(sam.id, erika.id);
 
+User.completeGuide(erika.id);
+User.completeGuide(sam.id);
+User.completeGuide(alex.id);
+User.completeGuide(jo.id);
+
 // genai added olkey and coverId identification, other fields added by human
 // [GenAI Use] Model: Claude Opus 5.5
 // [GenAI Use] Prompt: "Role: Open Library librarian with known adresses and keys for all books stored in the library. Context: App stores information about books and a script is seeding a database with information about the books. DB should include open library key or olkey and coverId Task: for each book seeded in the db already, add the corresonding olKey and coverId to each database entry. Criteria: only alter the array of objects being mapped into Book.save. Book.save then should not pass olkey and coverId as null since you have added their corresponding identification"
