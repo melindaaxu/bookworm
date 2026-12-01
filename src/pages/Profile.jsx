@@ -1,0 +1,73 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { api } from "../api";
+
+export default function Profile() {
+    const { username } = useParams();
+    const [profile, setProfile] = useState(null);
+    const [error, setError] = useState("");
+    const [saving, setSaving] = useState(false); // true while follow/unfollow is sending
+
+    useEffect(() => {
+        let ignore = false;
+
+        api(`/profiles/${encodeURIComponent(username)}`)
+        .then((data) => {
+            if (!ignore) setProfile(data);
+        })
+        .catch((err) => {
+            if (!ignore) setError(err.message);
+        });
+
+        return () => {
+            ignore = true;
+        };
+    }, [username]);
+
+    const toggleFollow = async () => {
+        setSaving(true);
+        try {
+            const { following } = await api(
+                `/profiles/${encodeURIComponent(username)}/follow`,
+                { method: profile.following ? "DELETE" : "POST" }
+            );
+            setProfile({ ...profile, following });
+            setError("");
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <>
+            <p>
+                <Link to="/friends">← Back to Friends</Link>
+            </p>
+
+            {error && <p className="error-text">{error}</p>}
+            {!error && !profile && <p>Loading...</p>}
+
+            {profile && (
+                <>
+                <h1>{profile.username}</h1>
+                <p>{profile.bio || "This reader hasn't written a bio yet."}</p>
+                
+                {profile.isMe ? (
+                    <p>This is your profile.</p>
+                ) : (
+                    <button 
+                        type="button"
+                        className="button-link"
+                        onClick={toggleFollow}
+                        disabled={saving}
+                    >
+                        {profile.following ? "Unfollow" : "Follow"}
+                    </button>
+                )}
+            </>
+            )}
+        </>
+    );
+}

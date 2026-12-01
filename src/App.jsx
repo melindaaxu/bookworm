@@ -8,6 +8,7 @@ import Library from "./pages/Library.jsx";
 import Friends from "./pages/Friends.jsx";
 import Rank from "./pages/Rank.jsx";
 import Review from "./pages/Review.jsx";
+import Profile from "./pages/Profile.jsx";
 import "./App.css";
 
 import ProtectedRoute from "./ProtectedRoute.jsx";
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="/books/:bookId" element={<Book />} />
             <Route path="/me/books" element={<Library />} />
             <Route path="/friends" element={<Friends />} />
+            <Route path="/users/:username" element={<Profile />} />
             <Route path="/review" element={<Review />} />
             <Route path="/review/:bookId" element={<Review />} />
             <Route path="/rank/:bookId" element={<Rank />} />
