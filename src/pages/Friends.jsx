@@ -25,18 +25,46 @@ export default function Friends() {
     };
   }, []);
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    const q = query.trim();
-    if (!q) return;
+  // const handleSearch = async (e) => {
+  //   e.preventDefault();
+  //   const q = query.trim();
+  //   if (!q) return;
 
-    try {
-      setResults(await api(`/profiles?q=${encodeURIComponent(q)}`));
-      setError("");
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+  //   try {
+  //     setResults(await api(`/profiles?q=${encodeURIComponent(q)}`));
+  //     setError("");
+  //   } catch (err) {
+  //     setError(err.message);
+  //   }
+  // };
+
+  // Search as you type, only once typing pauses for 300ms
+  useEffect(()=> {
+    const q = query.trim();
+    if (!q) return; // empty box: nothing to serach
+
+    let ignore = false;
+    const timer = setTimeout(() => {
+      api(`/profiles?q=${encodeURIComponent(q)}`)
+        .then((data) => {
+          if (!ignore) {
+            setResults(data);
+            setError("");
+          }
+        })
+        .catch((err) => {
+          if (!ignore) setError(err.message);
+        });
+    }, 300);
+
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+    // Hide old results when the box is empty
+    const visibleResults = query.trim() ? results : null;
 
   return (
     <>
@@ -46,7 +74,7 @@ export default function Friends() {
       {error && <p className="error-text">{error}</p>}
 
       <h2>Find readers</h2>
-      <form className="reader-search" onSubmit={handleSearch}>
+      <div className="reader-search" role="search">
         <input
           type="search"
           placeholder="Search by username"
@@ -55,11 +83,11 @@ export default function Friends() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <button type="submit" className="button-link">Search </button>
-      </form>
+        {/* <button type="submit" className="button-link">Search </button> */}
+      </div>
 
-      {results && results.length === 0 && <p>No readers found.</p>}
-      {results && results.length > 0 && <ReaderList readers={results} />}
+      {visibleResults && visibleResults.length === 0 && <p>No readers found.</p>}
+      {visibleResults && visibleResults.length > 0 && <ReaderList readers={visibleResults} />}
 
       <h2>Following</h2>
       {!error && !following && <p>Loading...</p>}
