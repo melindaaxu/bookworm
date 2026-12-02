@@ -167,7 +167,7 @@ for (const expected of seededBooks) {
 // Each user's seeded list, favorite first, with the score each position should get:
 // 10 x (total - position + 1) / total, rounded to one decimal
 const seededRankings = {
-  erika: { titles: ['Pride and Prejudice'], scores: [10] },
+  erika: { titles: ['Pride and Prejudice', 'The Hobbit'], scores: [10, 5] },
   sam: { titles: ['The Hobbit', 'Dune', 'Circe'], scores: [10, 6.7, 3.3] },
   alex: { titles: ['Dune', 'The Hobbit', 'Station Eleven'], scores: [10, 6.7, 3.3] },
   jo: {
