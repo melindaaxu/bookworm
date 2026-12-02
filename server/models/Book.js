@@ -14,6 +14,17 @@ const byId = db.prepare(`
 
 // --- rankings: each user has one ordered list, position 1 = favorite ---
 
+/*
+[GenAI Use]: Claude Opus 5.5 --> Role: Backend JS developer
+Context: src/pages/Books.jsx is a page that displays information about a book in relation to the user.
+Important information about the book include whether or not the book was ranked, wher ethe user ranked it if so, and other people's ratings, including friends.
+The user is also able to add/delete the book from their list, and input a review for the book. The user can also see the latest rankings and reviews from other users, including friends.
+Prompt: Add the book into the local database, including all relevant information about the book, and return the book's id. 
+If the book already exists in the database, update its title and return its id.
+
+LLM response start:
+*/
+
 const orderedIds = db.prepare(
   'SELECT book_id FROM rankings WHERE user_id = ? ORDER BY position'
 );
@@ -141,6 +152,10 @@ const popularPick = db.prepare(`
   ORDER BY rankedBy DESC, b.id ASC
   LIMIT 1
 `);
+
+//[GenAI Use] LLM response end:
+//Reflection: The LLM provided a comprehensive set of SQL queries and prepared statements for managing book rankings, including fetching user-specific rankings, trending books, and recommendations. 
+//The code is well-structured and includes comments for my own clarity. It does not introduce any new potential security or general errors.
 
 // Put a book at a position (1 = favorite). Everything else shifts to make room.
 // Done in one transaction so the list is never left half-updated.

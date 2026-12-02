@@ -35,6 +35,17 @@ router.get('/feed', (req, res) => {
     res.json({ justRanked, friendActivity, followingCount, recommended, trending: Book.trending() });
 });
 
+/*
+[GenAI Use]: Claude Opus 5.5 --> Role: Backend JS developer
+Context: src/pages/Books.jsx is a page that displays information about a book in relation to the user.
+Important information about the book include whether or not the book was ranked, where the user ranked it if so, and other people's ratings, including friends.
+All prompts need to be able to be properly routed to and display the correct information on the frontend.
+Prompt: Create all routes necessary to display a book's information, including the user's ranking, friends' rankings, and latest rankings from all users.
+Set up checkpoints that fail the prompt if the book does not exist, or if the user is not logged in. Use the existing database and models to fetch this information.
+
+LLM response start:
+*/
+
 // Search Open Library (free, no API key). Must come before '/books/:id'.
 router.get('/books/search', async (req, res) => {
   const q = String(req.query.q || '').trim();
@@ -99,6 +110,12 @@ router.get('/books/:id', (req, res) => {
     latestRankings: Book.latestRankings(id), // everyone's newest rankings and reviews
   });
 });
+
+//[GenAI Use] LLM response end:
+//[GenAI Use] Reflection: The LLM provided a comprehensive set of API routes for managing book information, including searching for books, 
+// saving them to the local database, retrieving user-specific rankings, and fetching friends' rankings. 
+// The code is well-structured and includes error handling for invalid inputs and missing data. 
+//-----
 
 // Put a book at a position in your list (1 = favorite). A position past the
 // end just puts it last, and the books below shift down to make room.
