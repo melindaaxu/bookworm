@@ -38,6 +38,16 @@ test('feed shows readers rankings newest first', () => {
     ]);
 });
 
-test ('feed only shows 5 rankings', () => {
+test('feed only shows 5 rankings', () => {
     assert.equal(Book.friendActivity(erika).length, 5);
+});
+
+test('feed leaves out readers erika does not follow', () => {
+    const names = Book.friendActivity(erika).map((r) => r.username);
+    assert.ok(!names.includes('jo'));
+});
+
+test('erika is left out of her own friends feed', () => {
+    const names = Book.friendActivity(erika).map((r) => r.username);
+    assert.ok(!names.includes('erika'));
 });
