@@ -14,7 +14,7 @@ const joinNames = (names) =>
 // Everything the home page shows, in one request
 router.get('/feed', (req, res) => {
   const justRanked = Book.justRanked(req.userId);
-  const friendPost = Book.friendPost(req.userId);
+  const friendActivity = Book.friendActivity(req.userId);
 
   let recommended = null;
   const fromFriends = Book.friendsPick(req.userId);
@@ -30,7 +30,7 @@ router.get('/feed', (req, res) => {
     }
   }
 
-    res.json({ justRanked, friendPost, recommended, trending: Book.trending() });
+    res.json({ justRanked, friendActivity, recommended, trending: Book.trending() });
 });
 
 // Search Open Library (free, no API key). Must come before '/books/:id'.

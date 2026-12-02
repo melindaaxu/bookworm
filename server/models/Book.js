@@ -188,7 +188,6 @@ const Book = {
       .sort((a, b) => b.score - a.score || a.username.localeCompare(b.username)),  latestRankings: (bookId) => latestRankings.all(bookId),
   trending: () => trending.all(),
   justRanked: (userId) => justRanked.get({ me: userId }) ?? null,
-  friendPost: (userId) => friendPost.get({ me: userId }) ?? null,
   friendActivity: (userId) => friendPost.all({ me: userId }),
   friendsPick: (userId) => friendsPick.get({ me: userId }) ?? null,
   popularPick: (userId) => popularPick.get({ me: userId }) ?? null,

@@ -371,3 +371,7 @@
   cursor: pointer;
   border: none;
 }
+
+.feed-card-body + .feed-card-body{
+  margin-top: 18px;
+}
