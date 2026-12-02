@@ -1,23 +1,27 @@
-import { test, before, after } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os, { userInfo } from 'node:os';
 import path from 'node:path';
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bookworm-guide-route-test-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed_tests'));
 process.env.DB_FILE = path.join(tmpDir, 'test.db');
 const { default: db } = await import('../db.js');
 const { default: User } = await import('../models/User.js');
 const { default: Book } = await import('../models/Book.js');
+
+
+//runs seed on temp db
+await import('../seed.js');
 
 after(() => {
   db.close();
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 
-const me = User.create({ username: 'me', email: 'me.com', passwordHash: 'hash'});
-const ben = User.create({ username: 'ben', email: 'ben.com', passwordHash: 'hash'});
-const frank = User.create({ username: 'frank', email: 'frank.com', passwordHash: 'hash'});
+const erika = User.idByUsername('erika');
 
-User.follow(me, ben);
-User.follow(me, frank);
+test('feed shows most recent ranking', () => {
+    const feed = Book.friendActivity(erika);
+    assert.equal(feed[0].username, 'alex');
+    assert.equal(feed[0].title, 'Station Eleven');
+});
