@@ -1,3 +1,28 @@
+# Bookworm
+
+## Setup
+```
+npm install
+npm install --prefix server
+```
+
+# Seed the database
+```
+npm run seed --prefix server
+```
+
+# Run
+Run in separate terminals with
+```
+npm run dev
+```
+```
+npm run dev --prefix server
+```
+
+NEED TO ADD INSTRUCTIONS FOR SETTING UP JWT KEY
+
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
