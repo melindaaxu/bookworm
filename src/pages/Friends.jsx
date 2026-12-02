@@ -81,7 +81,6 @@ export default function Friends() {
         <p>You aren't following anyone yet. Search above to find readers.</p>
       )}
       {following && following.length > 0 && <ReaderList readers={following} />}
-
     </>
   );
 }

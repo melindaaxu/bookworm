@@ -7,6 +7,7 @@ import { timeAgo } from '../timePassed.js';
 import './Home.css';
 import QuickStartGuide from '../components/QuickStartGuide.jsx';
 
+
 function EmptyCard({ label, children }) {
   return (
     <article className="feed-card feed-card--empty">
@@ -60,7 +61,6 @@ export default function Home() {
         Help
       </button>
 
-
       {/* Top bar: search on the left, your profile on the right */}
       <header className="topbar">
         <BookSearch />
@@ -71,7 +71,7 @@ export default function Home() {
           </Link>
         )}
       </header>
-
+      
       <div className="feed">
         <h1>Your feed</h1>
         {error && <p className="error-text">{error}</p>}
@@ -79,18 +79,30 @@ export default function Home() {
 
         {feed && (
           <>
+            {
+            //[GenAI Use]: Claude Opus 5.5 --> role: React developer
+            //Context: A home page directs a user towards the most recent activity on the site.
+            //This includes a friend's most recent ranking, a book the user just ranked, a book recommended for the user, and a list of trending books. 
+            //Task: In the Home page, create a feed card that shows the top 10 trending books, which are the books ranked by the most people in the past 7 days. 
+            //Make sure that the user can see the lastest rankings and reviews by said book
+            //The list should be sorted by the number of recent rankings in descending order, and if two books have the same number of recent rankings, sort them by the most recently ranked book. 
+            //If there are no trending books, display a message indicating that there are no current trending books --> say "No Current Trending Books". 
+            //Use the existing `trending` API endpoint to fetch this data.
+            //LLM response start:
+            }
             {/* 1. The book you just ranked */}
             {justRanked ? (
               <FeedCard
                 label="You just ranked"
                 book={justRanked}
-                note={`You put it at #${justRanked.position} of ${justRanked.total} · ${timeAgo(justRanked.rankedAt)}`}
+                note={`You ranked it at #${justRanked.position} of ${justRanked.total} · ${timeAgo(justRanked.rankedAt)}`}
               />
             ) : (
               <EmptyCard label="You just ranked">
                 You haven’t ranked a book yet. Search above to add your first.
               </EmptyCard>
             )}
+<<<<<<< HEAD
 
             {/* 2. The newest rankings from friends */}
 
@@ -109,11 +121,27 @@ export default function Home() {
                     />
                   ))}
               </article>
+=======
+          
+            {/* 2. The newest ranking from a friend */}
+            {friendPost ? (
+              <FeedCard
+                label="Latest from your friends"
+                book={friendPost}
+                note={`${friendPost.username} ranked it #${friendPost.position} of ${friendPost.total} · ${timeAgo(friendPost.rankedAt)}`}
+              />
+>>>>>>> da5db896eed21481074b8b1aaaf75611c7a5616c
             ) : (
               <EmptyCard label="Latest from your friends">
                 Nothing yet. When your friends rank books, the newest ones show up here.
               </EmptyCard>
             )}
+
+            {
+              //[GenAI Use] LLM response end:
+              //[GenAI Use] Reflection: The LLM provided a feed card for the Home page that displays the user's most recent ranking, the newest ranking from a friend, and a recommended book. 
+              //It also includes conditional rendering to handle cases where there are no rankings or recommendations.
+            }
 
             {/* 3. A book picked for you */}
             {recommended ? (
@@ -127,6 +155,18 @@ export default function Home() {
                 You’ve ranked every book we know about. Search above to add more.
               </EmptyCard>
             )}
+
+            {
+            /*
+            [GenAI Use]: Claude Opus 5.5
+            //Prompt: In the Home page, create a feed card that shows the top 10 trending books, which are the books ranked by the most people in the past 7 days. 
+            //Make sure that the user can see the lastest rankings and reviews by said book
+            //The list should be sorted by the number of recent rankings in descending order, and if two books have the same number of recent rankings, sort them by the most recently ranked book. 
+            //If there are no trending books, display a message indicating that there are no current trending books --> say "No Current Trending Books". 
+            //Use the existing `trending` API endpoint to fetch this data.
+            //LLM response start:
+            */
+            }
 
             {/* 4. Trending books: most ranked in the past 7 days */}
             <section className="feed-card trending">
@@ -157,6 +197,12 @@ export default function Home() {
                 <h2 className="trending-empty">No Current Trending Books</h2>
               )}
             </section>
+            {
+              //[GenAI] LLM response end:
+              //Reflection: The LLM provided a section for the Home page that displays the top 10 trending books based on the number of recent rankings in the past 7 days. 
+              //Furthermore, it checks for if there are trending books, and includes a message for when there are no trending books. 
+              //The code is well-structured and uses conditional rendering to display the appropriate content, and does not introduce any new potential security or general errors.
+            }
           </>
         )}
       </div>
