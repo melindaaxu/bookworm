@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-export function FeedEntry({ label, book, note }) {
+export function FeedEntry({ book, note }) {
   const coverUrl = book.coverId
     ? `https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg`
     : null;

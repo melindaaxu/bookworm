@@ -40,7 +40,7 @@ export default function Home() {
     };
   }, []);
 
-  const { justRanked, friendActivity = [], recommended, trending = [] } = feed || {};
+  const { justRanked, friendActivity = [], followingCount, recommended, trending = [] } = feed || {};
 
 
   // sets guide to be done so it is not shown again
@@ -92,9 +92,13 @@ export default function Home() {
               </EmptyCard>
             )}
 
-            {/* 2. The newest ranking from friends */}
+            {/* 2. The newest rankings from friends */}
 
-            {friendActivity.length ? (
+            {followingCount === 0 ? (
+              <EmptyCard label="Latest from your friends">
+                You're not following anyone yet. <Link to="/friends">Find readers to follow</Link>
+              </EmptyCard>
+            ) : friendActivity.length ? (
               <article className="feed-card">
                 <p className="feed-card-label">Latest from your friends</p>{
                   friendActivity.map((item) => (
@@ -107,7 +111,7 @@ export default function Home() {
               </article>
             ) : (
               <EmptyCard label="Latest from your friends">
-                Nothing yet. When your friends rank books, the newest one shows up here.
+                Nothing yet. When your friends rank books, the newest ones show up here.
               </EmptyCard>
             )}
 

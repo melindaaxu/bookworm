@@ -97,10 +97,10 @@ const justRanked = db.prepare(`
   LIMIT 1
 `);
 
-const ACTIVITY_LIMIT = 5; // how many rankings from friends are show on the feed
+const ACTIVITY_LIMIT = 5; // how many rankings from friends are shown on the feed
 
-// The newest ranking made by any of your friends
-const friendPost = db.prepare(`
+// The newest rankings made by any of your friends
+const friendPosts = db.prepare(`
   SELECT u.username, b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position,
          (SELECT COUNT(*) FROM rankings x WHERE x.user_id = r.user_id) AS total,
          replace(r.ranked_at, ' ', 'T') || 'Z' AS rankedAt
@@ -188,7 +188,7 @@ const Book = {
       .sort((a, b) => b.score - a.score || a.username.localeCompare(b.username)),  latestRankings: (bookId) => latestRankings.all(bookId),
   trending: () => trending.all(),
   justRanked: (userId) => justRanked.get({ me: userId }) ?? null,
-  friendActivity: (userId) => friendPost.all({ me: userId }),
+  friendActivity: (userId) => friendPosts.all({ me: userId }),
   friendsPick: (userId) => friendsPick.get({ me: userId }) ?? null,
   popularPick: (userId) => popularPick.get({ me: userId }) ?? null,
   place: (userId, bookId, position, review) => place(userId, bookId, position, review),

@@ -65,6 +65,7 @@ rank(alex, dune, 1, '-3 days', 'Slow start, unforgettable world.'); //  alex: 1 
 rank(alex, hobbit, 2, '-2 days');
 rank(alex, station, 3, '-30 minutes'); // the newest friend post
 rank(erika, pride, 1, '-10 minutes'); // what erika just ranked
+rank(erika, hobbit, 2, '-4 hours', 'Wonderfully stunning'); // 
 
 // jo isn't anyone's friend, but still counts toward "trending"
 rank(jo, dune, 1, '-1 day');

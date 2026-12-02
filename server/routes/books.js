@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import Book from '../models/Book.js';
 import { requireAuth } from '../middleware/auth.js';
+import User from '../models/User.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -15,6 +16,7 @@ const joinNames = (names) =>
 router.get('/feed', (req, res) => {
   const justRanked = Book.justRanked(req.userId);
   const friendActivity = Book.friendActivity(req.userId);
+  const followingCount = User.following(req.userId).length;
 
   let recommended = null;
   const fromFriends = Book.friendsPick(req.userId);
@@ -30,7 +32,7 @@ router.get('/feed', (req, res) => {
     }
   }
 
-    res.json({ justRanked, friendActivity, recommended, trending: Book.trending() });
+    res.json({ justRanked, friendActivity, followingCount, recommended, trending: Book.trending() });
 });
 
 // Search Open Library (free, no API key). Must come before '/books/:id'.
