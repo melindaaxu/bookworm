@@ -167,7 +167,7 @@ for (const expected of seededBooks) {
 // Each user's seeded list, favorite first, with the score each position should get:
 // 10 x (total - position + 1) / total, rounded to one decimal
 const seededRankings = {
-  erika: { titles: ['Pride and Prejudice'], scores: [10] },
+  erika: { titles: ['Pride and Prejudice', 'The Hobbit'], scores: [10, 5] },
   sam: { titles: ['The Hobbit', 'Dune', 'Circe'], scores: [10, 6.7, 3.3] },
   alex: { titles: ['Dune', 'The Hobbit', 'Station Eleven'], scores: [10, 6.7, 3.3] },
   jo: {
@@ -230,4 +230,4 @@ for (const [username, { titles, scores }] of Object.entries(seededRankings)) {
   });
 }
 // [GenAI Use] LLM Response End
-// [GenAI Use] My original prompt checked strict values for calculated ratings. However, these ratings are only determined off seeding values. I will change the tests to check that the number of ratings are the same, and then check that the values are the same. This rating value tests may fail if someone reranks a book, but since this is an internal test case meant for use immediately after seeding, I think this is an appropriate test given use case specification. The test themselves seem to be comprehensive.
+// [GenAI Use] Reflection: My original prompt checked strict values for calculated ratings. However, these ratings are only determined off seeding values. I will change the tests to check that the number of ratings are the same, and then check that the values are the same. This rating value tests may fail if someone reranks a book, but since this is an internal test case meant for use immediately after seeding, I think this is an appropriate test given use case specification. The test themselves seem to be comprehensive.

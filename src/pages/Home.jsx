@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import BookSearch from '../components/BookSearch.jsx';
-import FeedCard from '../components/FeedCard.jsx';
+import FeedCard, { FeedEntry } from '../components/FeedCard.jsx';
 import { timeAgo } from '../timePassed.js';
 import './Home.css';
 import QuickStartGuide from '../components/QuickStartGuide.jsx';
@@ -41,7 +41,7 @@ export default function Home() {
     };
   }, []);
 
-  const { justRanked, friendPost, recommended, trending = [] } = feed || {};
+  const { justRanked, friendActivity = [], followingCount, recommended, trending = [] } = feed || {};
 
 
   // sets guide to be done so it is not shown again
@@ -102,17 +102,27 @@ export default function Home() {
                 You haven’t ranked a book yet. Search above to add your first.
               </EmptyCard>
             )}
-          
-            {/* 2. The newest ranking from a friend */}
-            {friendPost ? (
-              <FeedCard
-                label="Latest from your friends"
-                book={friendPost}
-                note={`${friendPost.username} ranked it #${friendPost.position} of ${friendPost.total} · ${timeAgo(friendPost.rankedAt)}`}
-              />
+
+            {/* 2. The newest rankings from friends */}
+
+            {followingCount === 0 ? (
+              <EmptyCard label="Latest from your friends">
+                You're not following anyone yet. <Link to="/friends">Find readers to follow</Link>
+              </EmptyCard>
+            ) : friendActivity.length ? (
+              <article className="feed-card">
+                <p className="feed-card-label">Latest from your friends</p>{
+                  friendActivity.map((item) => (
+                    <FeedEntry
+                      key={`${item.username}-${item.id}`}
+                      book={item}
+                      note={`${item.username} ranked it #${item.position} of ${item.total} · ${timeAgo(item.rankedAt)}`}
+                    />
+                  ))}
+              </article>
             ) : (
               <EmptyCard label="Latest from your friends">
-                Nothing yet. When your friends rank books, the newest one shows up here.
+                Nothing yet. When your friends rank books, the newest ones show up here.
               </EmptyCard>
             )}
 

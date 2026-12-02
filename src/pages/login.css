@@ -1,3 +1,6 @@
+/* [GenAI Use] Model: Claude Opus 5.5 */
+/* [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search and rank books, and the Login, Sign up and Reset password pages share src/pages/login.css. Task: restyle login.css so these pages match the rest of the site, and make sure its styles do not affect other pages. Criteria: use the existing colors and styles from the rest of the site, and do not add a new CSS file. Write the code and keep it minimal." */
+/* [GenAI Use] LLM Response Start */
 /* Shared by Login, Sign up and Reset password. Everything is scoped under
    .auth-page so these styles can't leak onto other pages. */
 .auth-page {
@@ -106,3 +109,5 @@
 .auth-page .footer-text {
   color: var(--text);
 }
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] Reflection: css styling looks nice I like it, seems to fit therest of the theme well */

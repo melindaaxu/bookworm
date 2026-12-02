@@ -22,6 +22,9 @@
   gap: 20px;
 }
 
+/* [GenAI Use] Model: Claude Opus 5.5 */
+/* [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search and rank books, and the nav bar in src/App.jsx shows a Log out button when the user is logged in. Task: in src/App.css, style the nav links and the Log out button. Criteria: use the existing colors and styles from the rest of the site so it matches, and do not add a new CSS file. Write the code and keep it minimal." */
+/* [GenAI Use] LLM Response Start */
 .site-header nav a {
   text-decoration: none;
 }
@@ -44,6 +47,7 @@
   color: var(--text-h);
   border-color: var(--text);
 }
+/* [GenAI Use] LLM Response End */
 
 a {
   color: var(--accent);
@@ -61,6 +65,8 @@ a {
   box-sizing: border-box;
 }
 
+/* [GenAI Use] Model: Claude Opus 5.5 (same prompt as the nav styles above) */
+/* [GenAI Use] LLM Response Start */
 @media (max-width: 600px) {
   .site-header,
   .page {
@@ -79,11 +85,16 @@ a {
     color: #ff7a59;
   }
 }
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] Reflection: css styling looks good and fits nav styles while also adding additional styling to error text*/
 
 .page p {
   margin-bottom: 16px;
 }
 
+/* [GenAI Use] Model: Claude Opus 5.5 */
+/* [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search for books using Open Library and rank them.Task: in src/App.css, add styles for the book details page, the review page, and the search dropdown so it shows up right under the search box. Criteria: use the existing colors and styles from the rest of the site so it matches Write the code and keep it minimal." */
+/* [GenAI Use] LLM Response Start */
 /* Book details page */
 .book-detail {
   display: flex;
@@ -332,6 +343,8 @@ button.button-link:disabled {
   padding: 10px 12px;
   color: var(--text);
 }
+/* [GenAI Use] LLM Response End */
+/* [GenAi Use] Reflection: css choices look good and  match design decisions made earlier in the process. Made tweaks to particular things/revamped some design to also match better with page flow*/
 
 .library-list {
   list-style: none;

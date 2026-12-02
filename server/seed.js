@@ -14,12 +14,15 @@ const erika = User.create({ username: 'erika', email: 'erika@test.com', password
 const sam = User.create({ username: 'sam', email: 'sam@test.com', passwordHash: password });
 const alex = User.create({ username: 'alex', email: 'alex@test.com', passwordHash: password });
 const jo = User.create({ username: 'jo', email: 'jo@test.com', passwordHash: password }); // nobody's friend
+const frank = User.create({ username: 'frank', email: 'frank@test.com', passwordHash: password });
+
 
 // erika is friends with sam and alex
 const befriend = db.prepare('INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)');
 befriend.run(erika.id, sam.id);
 befriend.run(erika.id, alex.id);
 befriend.run(sam.id, erika.id);
+befriend.run(alex.id, frank.id);
 
 User.completeGuide(erika.id);
 User.completeGuide(sam.id);
@@ -65,6 +68,7 @@ rank(alex, dune, 1, '-3 days', 'Slow start, unforgettable world.'); //  alex: 1 
 rank(alex, hobbit, 2, '-2 days');
 rank(alex, station, 3, '-30 minutes'); // the newest friend post
 rank(erika, pride, 1, '-10 minutes'); // what erika just ranked
+rank(erika, hobbit, 2, '-4 hours', 'Wonderfully stunning'); // 
 
 // jo isn't anyone's friend, but still counts toward "trending"
 rank(jo, dune, 1, '-1 day');
@@ -76,4 +80,4 @@ rank(jo, klara, 6, '-6 hours');
 rank(jo, piranesi, 7, '-3 hours');
 rank(jo, educated, 8, '-6 days');
 
-console.log('Seeded: 4 users, 10 books, ranked lists with times and a few reviews');
+console.log('Seeded: 5 users, 10 books, ranked lists with times and a few reviews');
