@@ -38,6 +38,7 @@ test('feed shows readers rankings newest first', () => {
     ]);
 });
 
+//erikas friends have more than 5 posts but only the 5 most recent are shown
 test('feed only shows 5 rankings', () => {
     assert.equal(Book.friendActivity(erika).length, 5);
 });
@@ -51,3 +52,14 @@ test('erika is left out of her own friends feed', () => {
     const names = Book.friendActivity(erika).map((r) => r.username);
     assert.ok(!names.includes('erika'));
 });
+
+//sam is only friends with erika who has 2 rankings
+test('sam sees erikas two rankings', () => {
+    const sam = User.idByUsername('sam');
+    assert.equal(Book.friendActivity(sam).length, 2);
+})
+
+test('jo follows nobody so his feed is empty', () => {
+    const jo = User.idByUsername('jo');
+    assert.equal(Book.friendActivity(jo).length, 0);
+})
