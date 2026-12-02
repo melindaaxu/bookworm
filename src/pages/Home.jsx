@@ -102,7 +102,6 @@ export default function Home() {
                 You haven’t ranked a book yet. Search above to add your first.
               </EmptyCard>
             )}
-<<<<<<< HEAD
 
             {/* 2. The newest rankings from friends */}
 
@@ -121,16 +120,6 @@ export default function Home() {
                     />
                   ))}
               </article>
-=======
-          
-            {/* 2. The newest ranking from a friend */}
-            {friendPost ? (
-              <FeedCard
-                label="Latest from your friends"
-                book={friendPost}
-                note={`${friendPost.username} ranked it #${friendPost.position} of ${friendPost.total} · ${timeAgo(friendPost.rankedAt)}`}
-              />
->>>>>>> da5db896eed21481074b8b1aaaf75611c7a5616c
             ) : (
               <EmptyCard label="Latest from your friends">
                 Nothing yet. When your friends rank books, the newest ones show up here.
