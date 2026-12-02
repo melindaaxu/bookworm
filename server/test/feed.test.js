@@ -2,6 +2,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed_tests'));
 process.env.DB_FILE = path.join(tmpDir, 'test.db');

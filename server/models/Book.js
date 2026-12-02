@@ -97,6 +97,8 @@ const justRanked = db.prepare(`
   LIMIT 1
 `);
 
+const ACTIVITY_LIMIT = 5; // how many rankings from friends are show on the feed
+
 // The newest ranking made by any of your friends
 const friendPost = db.prepare(`
   SELECT u.username, b.id, b.title, b.author, b.year, b.cover_id AS coverId, r.position,
@@ -107,7 +109,7 @@ const friendPost = db.prepare(`
   JOIN users u ON u.id = r.user_id
   JOIN books b ON b.id = r.book_id
   ORDER BY r.ranked_at DESC
-  LIMIT 1
+  LIMIT ${ACTIVITY_LIMIT}
 `);
 
 // A book your friends ranked that you haven't: most friends first, then the
@@ -187,6 +189,7 @@ const Book = {
   trending: () => trending.all(),
   justRanked: (userId) => justRanked.get({ me: userId }) ?? null,
   friendPost: (userId) => friendPost.get({ me: userId }) ?? null,
+  friendActivity: (userId) => friendPost.all({ me: userId }),
   friendsPick: (userId) => friendsPick.get({ me: userId }) ?? null,
   popularPick: (userId) => popularPick.get({ me: userId }) ?? null,
   place: (userId, bookId, position, review) => place(userId, bookId, position, review),
