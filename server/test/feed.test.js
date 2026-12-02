@@ -73,3 +73,10 @@ test('following someone with no rankings gives an empty feed', () => {
     assert.equal(User.following(newUser).length, 1);
     assert.deepEqual(Book.friendActivity(newUser), []);
 })
+
+
+test('alex is following someone so he gets no follow link but his feed is empty', () => {
+    const alex = User.idByUsername('alex');
+    assert.equal(User.following(alex).length, 1);
+    assert.deepEqual(Book.friendActivity(alex), []);
+})
