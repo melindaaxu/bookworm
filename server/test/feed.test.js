@@ -26,3 +26,18 @@ test('feed shows most recent ranking', () => {
     assert.equal(feed[0].username, 'alex');
     assert.equal(feed[0].title, 'Station Eleven');
 });
+
+test('feed shows readers rankings newest first', () => {
+    const feed = Book.friendActivity(erika).map((r) => `${r.username}, ${r.title}`);
+    assert.deepEqual(feed, [
+        'alex, Station Eleven',
+        'sam, Circe',
+        'alex, The Hobbit', 
+        'alex, Dune',
+        'sam, Dune',
+    ]);
+});
+
+test ('feed only shows 5 rankings', () => {
+    assert.equal(Book.friendActivity(erika).length, 5);
+});
