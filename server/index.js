@@ -16,4 +16,5 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong.' });
 });
 
-app.listen(3001, () => console.log('API running on http://localhost:3001'));
+const port = Number(process.env.BOOKWORM_API_PORT ?? 3001);
+app.listen(port, () => console.log(`API running on http://localhost:${port}`));

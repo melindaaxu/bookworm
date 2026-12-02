@@ -3,5 +3,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
-  server: { proxy: { '/api': 'http://localhost:3001' } },
+  server: {
+    proxy: { '/api': `http://localhost:${process.env.BOOKWORM_API_PORT ?? 3001}` },
+  },
 })
