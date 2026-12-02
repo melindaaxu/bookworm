@@ -102,7 +102,7 @@ export default function Home() {
                 You haven’t ranked a book yet. Search above to add your first.
               </EmptyCard>
             )}
-
+            {/* feature refactored by human */}
             {/* 2. The newest rankings from friends */}
 
             {followingCount === 0 ? (
@@ -125,6 +125,7 @@ export default function Home() {
                 Nothing yet. When your friends rank books, the newest ones show up here.
               </EmptyCard>
             )}
+            {/* end feature refactored by human */}
 
             {
               //[GenAI Use] LLM response end:

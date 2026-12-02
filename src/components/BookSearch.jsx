@@ -80,7 +80,6 @@ export default function BookSearch({ onSelect, defaultQuery = "", showFilters = 
       controller.abort();
     };
   }, [q, typed, filters]); // filters: re-search when a filter changes (B2)
-  // [GenAI Use] LLM Response End
 
 
   const choose = async (book) => {
