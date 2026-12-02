@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { searchBooks } from "../api/openLibrary.js";
@@ -10,11 +10,30 @@ const MIN_CHARS = 3; // only try to find results after a minimum number of chara
 const DELAY_MS = 300; // wait for a pause in typing before searching
 const LIMIT = 8; // how many matches the dropdown shows
 
+const GENRES = [
+  "Fantasy", "Science fiction", "Romance", "Mystery", "Thriller", "Horror",
+  "Historical fiction", "Biography", "Poetry", "Young adult fiction", "Children's fiction", "Nonfiction",
+];
+const LENGTHS = [
+  ["", "Any length"],
+  ["number_of_pages_median:[0 TO 199]", "Under 200 pages"],
+  ["number_of_pages_median:[200 TO 400]", "200–400 pages"],
+  ["number_of_pages_median:[401 TO *]", "Over 400 pages"],
+];
+const DATES = [
+  ["", "Any year"],
+  ["first_publish_year:[* TO 1949]", "Before 1950"],
+  ["first_publish_year:[1950 TO 1999]", "1950–1999"],
+  ["first_publish_year:[2000 TO 2009]", "2000–2009"],
+  ["first_publish_year:[2010 TO *]", "2010 or later"],
+];
+
 
 // Search-as-you-type box with a dropdown of matching books.
 // onSelect: if given, picking a result calls onSelect(book); otherwise it opens the book page.
 // defaultQuery: text to pre-fill the box with (doesn't trigger a search by itself).
-export default function BookSearch({ onSelect, defaultQuery = "" }) {
+// showFilters: whether to show the genre/length/year dropdowns (default true).
+export default function BookSearch({ onSelect, defaultQuery = "", showFilters = true }) {
   const navigate = useNavigate();
   const id = useId();
   const listId = `${id}-list`;
@@ -27,6 +46,15 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
   const [saveError, setSaveError] = useState(""); // problem saving the picked book  // <-- FIX 1: new state
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1); // highlighted result for keyboard use
+  const [genre, setGenre] = useState("");
+  const [length, setLength] = useState("");
+  const [published, setPublished] = useState("");
+  const inputRef = useRef(null);
+  // Only rebuilt when a filter changes, which re-runs the search below
+  const filters = useMemo(
+    () => [genre && `subject:"${genre.toLowerCase()}"`, length, published].filter(Boolean),
+    [genre, length, published]
+  );
 
   const q = query.trim();
 
@@ -37,7 +65,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
     const timer = setTimeout(async () => {
       setStatus("loading");
       try {
-        setResults(await searchBooks(q, controller.signal, LIMIT));
+        setResults(await searchBooks(q, controller.signal, LIMIT, filters));
         setActive(-1);
         setStatus("done");
       } catch (err) {
@@ -51,7 +79,9 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q, typed]);
+  }, [q, typed, filters]); // filters: re-search when a filter changes (B2)
+  // [GenAI Use] LLM Response End
+
 
   const choose = async (book) => {
     setSaveError(""); // <-- FIX 2: clear any old error
@@ -113,7 +143,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
           aria-activedescendant={showDropdown && active >= 0 ? `${id}-opt-${active}` : undefined}
           autoComplete="off"
           value={query}
-          placeholder="Title or author"
+          placeholder="Title, author, or ISBN"
           onChange={(e) => {
             setQuery(e.target.value);
             setTyped(true);
@@ -123,6 +153,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={handleKeyDown}
+          ref={inputRef}
         />
 
         {saveError && (
@@ -136,7 +167,9 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
             {status === "loading" && <p className="search-status">Searching...</p>}
             {status === "error" && <p className="search-status">{error}</p>}
             {status === "done" && results.length === 0 && (
-              <p className="search-status">No books found.</p>
+              <p className="search-status">
+                {filters.length ? "No books match this search with these filters." : "No books found."}
+              </p>
             )}
             {results.length > 0 && (
               <ul id={listId} role="listbox">
@@ -162,6 +195,7 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
                       <small>
                         {book.authors.length ? book.authors.join(", ") : "Unknown author"}
                         {book.year ? ` · ${book.year}` : ""}
+                        {book.pages ? ` · ${book.pages} pages` : ""}
                       </small>
                     </span>
                   </li>
@@ -173,6 +207,21 @@ export default function BookSearch({ onSelect, defaultQuery = "" }) {
         {/* [GenAI Use] LLM Response End */}
         {/* [GenAI Use] Reflection: After testing the book search implementation , the code appears to fufill the requirements  I am looking for, changed variable names to better fit style of the project*/}
       </div>
+
+      {showFilters && (
+      <div className="search-filters">
+        <select aria-label="Genre" value={genre} onChange={(e) => { setGenre(e.target.value); inputRef.current.focus(); }}>
+          <option value="">Any genre</option>
+          {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+        </select>
+        <select aria-label="Length" value={length} onChange={(e) => { setLength(e.target.value); inputRef.current.focus(); }}>
+          {LENGTHS.map(([value, label]) => <option key={label} value={value}>{label}</option>)}
+        </select>
+        <select aria-label="Published" value={published} onChange={(e) => { setPublished(e.target.value); inputRef.current.focus(); }}>
+          {DATES.map(([value, label]) => <option key={label} value={value}>{label}</option>)}
+        </select>
+      </div>
+      )}
     </section>
   );
 }

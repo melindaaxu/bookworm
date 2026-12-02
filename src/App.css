@@ -458,3 +458,19 @@ button.button-link:disabled {
 .profile-rankings-title {
   margin-top: 32px; /* add space between follow button and rankings */
 }
+.search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.search-filters select {
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--text);
+  border-radius: 8px;
+}
