@@ -63,3 +63,13 @@ test('jo follows nobody so his feed is empty', () => {
     const jo = User.idByUsername('jo');
     assert.equal(Book.friendActivity(jo).length, 0);
 })
+
+// the link for finding friends is not shown, rather Nothing yet text is displayed
+test('following someone with no rankings gives an empty feed', () => {
+    const newUser = User.create({ username: 'new', email: 'new@new', passwordHash: 'new' }).id
+    const otherUser = User.create({ username: 'o', email: 'o@new', passwordHash: 'new' }).id
+    User.follow(newUser, otherUser);
+
+    assert.equal(User.following(newUser).length, 1);
+    assert.deepEqual(Book.friendActivity(newUser), []);
+})
