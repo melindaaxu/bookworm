@@ -32,8 +32,7 @@ export default function Library() {
       {!error && !books && <p>Loading…</p>}
       {books && books.length === 0 && (
         <p>
-          You haven’t ranked any books yet. <Link to="/">Search for a book</Link> to get
-          started.
+          You haven’t ranked any books yet. <Link to="/">Search for a book to get started. </Link>
         </p>
       )}
 
