@@ -56,7 +56,13 @@ export default function BookSearch({ onSelect, defaultQuery = "", showFilters = 
   const q = query.trim();
 
   // [GenAI Use] Model: Claude Opus 5.5
-  // [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search for books using Open Library and rank them. The current search implementation requires fully typing in a book name, then pressing search and awaiting results. Task: in src/components/BookSearch.jsx, in addition to being able to search this way, add a dropdown that appears and fills automatically with results as the user is typing. Require at least 3 characters so the query does not try to fill when only a few letters have been typed, and wait 300 ms after typing stops so it does not search after every keystroke. Show 8 books in the dropdown at a time. Criteria: picking a book from the dropdown should open that book, and the search should be usable from both the home page and the review page. Write the code and keep it minimal."
+  // [GenAI Use] Prompt: "Role: React developer. 
+  // Context: my app allows users to search for books using Open Library and rank them. 
+  // The current search implementation requires fully typing in a book name, then pressing search and awaiting results. 
+  // Task: in src/components/BookSearch.jsx, in addition to being able to search this way, add a dropdown that appears and fills automatically with results as the user is typing. 
+  // Require at least 3 characters so the query does not try to fill when only a few letters have been typed, and wait 300 ms after typing stops so it does not search after every keystroke. 
+  // Show 8 books in the dropdown at a time. 
+  // Criteria: picking a book from the dropdown should open that book, and the search should be usable from both the home page and the review page. Write the code and keep it minimal."
   // [GenAI Use] LLM Response Start
   useEffect(() => {
     if (!typed || q.length < MIN_CHARS) return;
