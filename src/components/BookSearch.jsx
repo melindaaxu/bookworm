@@ -82,6 +82,15 @@ export default function BookSearch({ onSelect, defaultQuery = "", showFilters = 
   }, [q, typed, filters]); // filters: re-search when a filter changes (B2)
 
 
+  /*
+  [GenAI Use]: Claude Opus 5.5 --> Role: Frontend React developer
+  Context: src/components/BookSearch.jsx searches Open Library and lets the user pick a result. The book page (/books/:id)
+  is keyed by our own database id, not the Open Library key, so clicking a result was opening the wrong page.
+  Prompt: When the user picks a search result, save the book to our database through POST /api/books first,
+  then navigate to /books/<saved id>. If the save fails, show the error in the search box instead.
+
+  LLM response start:
+  */
   const choose = async (book) => {
     setSaveError(""); // <-- FIX 2: clear any old error
     setOpen(false);
@@ -108,6 +117,9 @@ export default function BookSearch({ onSelect, defaultQuery = "", showFilters = 
       setSaveError(err.message); // <-- FIX 3: replaces the old setError/setStatus/setOpen lines
     }
   };
+  //[GenAI Use] LLM response end:
+  //Reflection: The LLM's version made choose async and sent the fields the books route expects. I had to add the Number.isInteger
+  //checks myself since Open Library sometimes leaves year/cover out. It does not introduce any new security or general errors.
 
   //arrow controls for searching
   const handleKeyDown = (e) => {
