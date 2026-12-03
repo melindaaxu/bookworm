@@ -38,3 +38,25 @@ test('User.completeGuide sets guide_done to 1', () => {
 });
 // [GenAI Use] LLM Response End
 // [GenAI Use] Reflection: Code for tests appear to be adequate in checking that the newly created user initially has guide_done set to 0. The second test made me realize I will have to change findById to return a guideDone property as well, since we retrieve users from db by ID. Tests for value after setting guide appear to be correct.
+
+test('guide_done is still 1 if completeGuide called twice', () => {
+  User.completeGuide(id);
+  assert.equal(guideDoneColumn(), 1);
+  assert.equal(User.findById(id).guideDone, 1);
+  User.completeGuide(id);
+  assert.equal(guideDoneColumn(), 1);
+  assert.equal(User.findById(id).guideDone, 1);
+});
+
+const { id: id2 } = User.create({ username: 'newbie2', email: 'newbie2@test.com', passwordHash: 'not-a-real-hash2' });
+const guideDoneColumn2 = () => db.prepare('SELECT guide_done FROM users WHERE id = ?').get(id2).guide_done;
+
+
+//test of complete guide status from account creation
+test('complete guide completion work flow from account creation', () => {
+  assert.equal(guideDoneColumn2(), 0);
+  assert.equal(User.findById(id2).guideDone, 0);
+  User.completeGuide(id2);
+  assert.equal(guideDoneColumn2(), 1);
+  assert.equal(User.findById(id2).guideDone, 1);
+});
