@@ -15,7 +15,6 @@ db.exec(`
     username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
     email         TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    bio           TEXT NOT NULL DEFAULT '',
     reset_code    TEXT,
     reset_expires INTEGER,
     guide_done    INTEGER NOT NULL DEFAULT 0 CHECK (guide_done IN (0, 1)), -- 1 after the guide is dismissed or completed

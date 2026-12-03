@@ -7,21 +7,21 @@ const byEmail = db.prepare('SELECT * FROM users WHERE email = ?');
 // Includes password_hash for login; the column is COLLATE NOCASE, so case doesn't matter
 const byUsername = db.prepare('SELECT * FROM users WHERE username = ?');
 const byId = db.prepare(
-  'SELECT id, username, email, bio, guide_done AS guideDone, created_at AS createdAt FROM users WHERE id = ?'
+  'SELECT id, username, email, guide_done AS guideDone, created_at AS createdAt FROM users WHERE id = ?'
 );
 const publicByUsername = db.prepare(
   'SELECT username, created_at AS createdAt FROM users WHERE username = ?'
 );
 // Usernames containing the search text 
 const searchUsers = db.prepare(
-  `SELECT username, bio FROM users
+  `SELECT username FROM users
   WHERE username LIKE ? ESCAPE '\\'
   ORDER BY username LIMIT 20`
 );
 const idOf = db.prepare('SELECT id FROM users WHERE username = ?');
 // A friendships row means "user_id follows friend_id"
 const followingOf = db.prepare(
-  `SELECT u.username, u.bio FROM friendships f
+  `SELECT u.username FROM friendships f
   JOIN users u ON u.id = f.friend_id
   WHERE f.user_id = ?
   ORDER BY u.username`

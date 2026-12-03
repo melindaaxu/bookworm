@@ -95,7 +95,6 @@ function ReaderList({ readers }) {
             <Link to={`/users/${encodeURIComponent(reader.username)}`}>
             {reader.username}
             </Link>
-            {reader.bio && <small>{reader.bio}</small>}
           </span>
         </li>
       ))}
