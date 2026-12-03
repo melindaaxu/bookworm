@@ -5,7 +5,7 @@ import BookSearch from "../components/BookSearch.jsx";
 
 
 // [GenAI Use] Model: Claude Opus 5.5
-// [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search for books using Open Library and rank them. Users make a post about a book they have read, which is then used to rank it in their list. Task: in src/pages/Review.jsx, create the UI for the page where users make a post. It should use the existing BookSearch component to pick a book, then show the chosen book's cover, title, and authors. Below that, show options for how they felt about the book (loved, fine, or disliked), a text box to optionally write their thoughts, and a Confirm button. Criteria: match the styling of the rest of the site. Write the code and keep it minimal."
+// [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search for books using Open Library and rank them. Users make a post about a book they have read, which is then used to rank it in their list. Task: in src/pages/Review.jsx, create the UI for the page where users make a post. It should use the existing BookSearch component to pick a book, then show the chosen book's cover, title, and authors. Below that, show options for how they felt about the book (loved, fine, or disliked), a text box to optionally write their thoughts, and a Confirm button. Criteria: match the styling of the rest of the site. Do not change files besides Review.jsx. Write the code and keep it minimal."
 // [GenAI Use] LLM Response Start
 const SENTIMENTS = [
   { value: "loved", label: "I loved it" },

@@ -15,7 +15,7 @@ import ProtectedRoute from "./ProtectedRoute.jsx";
 
 export default function App() {
   // [GenAI Use] Model: Claude Opus 5.5
-  // [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search and rank books, and users stay logged in with a token saved in the browser. Task: in src/App.jsx, make the nav bar show only log in and sign up when not logged in. Log out should remove the token and take them to the login page. Criteria: Write the code and keep it minimal."
+  // [GenAI Use] Prompt: "Role: React developer. Context: my app allows users to search and rank books, and users stay logged in with a token saved in the browser. Task: in src/App.jsx, make the nav bar show only log in and sign up when not logged in. Log out should remove the token and take them to the login page. Criteria: Do not change the preexisting nav setup. Do not change code outside of App.jsx. Write the code and keep it minimal."
   // [GenAI Use] LLM Response Start
   // Re-read the token on every page change so the nav matches login state
   useLocation();
