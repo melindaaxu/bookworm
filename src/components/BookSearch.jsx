@@ -10,6 +10,12 @@ const MIN_CHARS = 3; // only try to find results after a minimum number of chara
 const DELAY_MS = 300; // wait for a pause in typing before searching
 const LIMIT = 8; // how many matches the dropdown shows
 
+// [GenAI Use] Model: Claude Opus 5.5
+// [GenAI Use] Prompt: Role: React developer. Context: BookSearch.jsx already searches
+// Open Library as the user types. Task: add genre, page-count, and publication-date filters (issue #16, B2) that
+// narrow the results and re-run the search when changed. Criteria: keep a clear "no results" message when a
+// search plus filters has no matches, and keep the code minimal.
+// [GenAI Use] LLM Response Start (filter options)
 const GENRES = [
   "Fantasy", "Science fiction", "Romance", "Mystery", "Thriller", "Horror",
   "Historical fiction", "Biography", "Poetry", "Young adult fiction", "Children's fiction", "Nonfiction",
@@ -27,6 +33,7 @@ const DATES = [
   ["first_publish_year:[2000 TO 2009]", "2000–2009"],
   ["first_publish_year:[2010 TO *]", "2010 or later"],
 ];
+// [GenAI Use] LLM Response End (filter options)
 
 
 // Search-as-you-type box with a dropdown of matching books.
@@ -46,6 +53,8 @@ export default function BookSearch({ onSelect, defaultQuery = "", showFilters = 
   const [saveError, setSaveError] = useState(""); // problem saving the picked book  // <-- FIX 1: new state
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1); // highlighted result for keyboard use
+  // [GenAI Use] Model: Claude Opus 5.5 (same filter prompt as the filter options above)
+  // [GenAI Use] LLM Response Start (filter state)
   const [genre, setGenre] = useState("");
   const [length, setLength] = useState("");
   const [published, setPublished] = useState("");
@@ -55,6 +64,7 @@ export default function BookSearch({ onSelect, defaultQuery = "", showFilters = 
     () => [genre && `subject:"${genre.toLowerCase()}"`, length, published].filter(Boolean),
     [genre, length, published]
   );
+  // [GenAI Use] LLM Response End (filter state)
 
   const q = query.trim();
 
@@ -219,6 +229,8 @@ export default function BookSearch({ onSelect, defaultQuery = "", showFilters = 
         {/* [GenAI Use] Reflection: After testing the book search implementation , the code appears to fufill the requirements  I am looking for, changed variable names to better fit style of the project*/}
       </div>
 
+      {/* [GenAI Use] Model: Claude Opus 5.5 (same filter prompt as the filter options above) */}
+      {/* [GenAI Use] LLM Response Start (filter dropdowns + showFilters) */}
       {showFilters && (
       <div className="search-filters">
         <select aria-label="Genre" value={genre} onChange={(e) => { setGenre(e.target.value); inputRef.current.focus(); }}>
@@ -233,6 +245,11 @@ export default function BookSearch({ onSelect, defaultQuery = "", showFilters = 
         </select>
       </div>
       )}
+      {/* [GenAI Use] LLM Response End (filter dropdowns + showFilters) */}
+      {/* [GenAI Use] Reflection: After testing, the filters narrowed results as expected and changing one re-ran the
+          search. Testing the New post page showed the filters also appeared after a book was already picked, because
+          Review.jsx reuses this component. The follow-up added the showFilters prop so each page decides whether to
+          show them. */}
     </section>
   );
 }

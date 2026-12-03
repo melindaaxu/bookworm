@@ -93,7 +93,7 @@ export default function Review() {
       <BookSearch
         key={book?.id ?? "none"} // reset the box to the chosen book's title when it changes
         defaultQuery={book?.title ?? ""}
-        showFilters={!book} // hide filters once a book is picked for ranking
+        showFilters={!book} // hide filters once a book is picked for ranking ([GenAI Use] Claude Opus 5.5, see showFilters note in BookSearch.jsx)
         onSelect={(picked) => {
           setBook(picked);
           setSaveError("");

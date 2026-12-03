@@ -1,5 +1,7 @@
 const SEARCH_URL = "https://openlibrary.org/search.json";
 
+// [GenAI Use] Model: Claude Opus 5.5 (same filter prompt as in BookSearch.jsx). The LLM added the filters parameter,
+// which joins filters onto the query, plus the number_of_pages_median field and the pages value so results can show page counts.
 export async function searchBooks(query, signal, limit = 20, filters = []) {
   const params = new URLSearchParams({
     q: [query, ...filters].join(" "),
