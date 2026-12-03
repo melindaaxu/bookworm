@@ -1,44 +1,42 @@
 # Bookworm
 
-## Setup
-```
-npm install
-npm install --prefix server
-```
+Bookworm is a social book-ranking app. Search for books, rank them through head-to-head comparisons, and see what the readers you follow have ranked. The app uses React and Vite, an Express API, SQLite, and Open Library for book search.
 
-# Seed the database
-```
-npm run seed --prefix server
-```
+## Quick start
 
-# Run
-Run in separate terminals with
-```
-npm run dev
-```
-```
-npm run dev --prefix server
-```
+Use Node.js 22.12 or later. Run these commands from the repository root.
 
-NEED TO ADD INSTRUCTIONS FOR SETTING UP JWT KEY
+1. Install the frontend and backend dependencies.
 
+   ```sh
+   npm ci
+   npm ci --prefix server
+   ```
 
-# React + Vite
+2. Generate a signing key and copy the output into `server/.env` as its `JWT_SECRET` line. If the file already has a key, use the existing one.
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+   ```sh
+   node -e "console.log('JWT_SECRET=' + require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
 
-Currently, two official plugins are available:
+3. To load demo data, run the seed command. **Seeding replaces existing local accounts, books, and rankings.**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+   ```sh
+   npm run seed --prefix server
+   ```
 
-## React Compiler
+4. Run `npm start` to start both servers and open [http://localhost:5173](http://localhost:5173). If you loaded the demo data, log in as `erika` with password `password123`. You can also create an account from the signup page.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Try Bookworm
 
-## Expanding the Oxlint configuration
+1. Open **New post**, search for a book, and choose how you felt about it. You can add a written review before confirming.
+2. If the app asks which book you prefer, pick one. Your first book is ranked immediately. **My Books** shows your ranked list and scores out of 10. The top book scores 10.0, and each position below it drops by 10 divided by the number of ranked books, before rounding.
+3. Use **Friends** to find and follow other readers. Their recent rankings appear on **Home**.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Run tests
+
+- **Backend** — Run `npm test --prefix server`. The seed checks expect a freshly seeded local database.
+- **End to end** — Run `npx playwright install chromium` once, then `npm run test:e2e`. The two browser tests cover first-book ranking and head-to-head ranking using an in-memory database.
 
 ## Architecture Diagrams
 
