@@ -48,6 +48,6 @@ Each ranking links one reader to one book and stores that reader's position, sen
 
 ### Book search sequence
 
-On Home, the browser searches Open Library directly. When a reader selects a result, the Express API uses its Open Library ID (`ol_key`) to save or match it in SQLite. The browser uses the returned Bookworm ID (`books.id`) to open the book page. The rankings table references that same ID. [Search client](src/api/openLibrary.js) · [Book API](server/routes/books.js)
+On Home, the browser searches Open Library directly. If the search returns no matches, the browser shows an empty-results message. When a reader selects a result, the Express API uses its Open Library ID (`ol_key`) to save or match it in SQLite. The browser uses the returned Bookworm ID (`books.id`) to open the book page. The rankings table references that same ID. [Search client](src/api/openLibrary.js) · [Book API](server/routes/books.js)
 
-![Sequence diagram showing the browser searching Open Library and opening a selected book through the Bookworm backend](docs/Sequence_diagram.png)
+![Book search sequence diagram with separate branches for matching books and no matches](docs/Sequence_diagram.png)
