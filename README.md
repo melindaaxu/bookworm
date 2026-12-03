@@ -40,23 +40,16 @@ The React Compiler is not enabled on this template because of its impact on dev 
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
 
-_____________________________________
-## State Diagrams
-The main entities that interact with one another in our website are Users and Books.
+## Architecture Diagrams
 
-A user is a person who uses Bookworm to find and rank books, as well as find fellow users who enjoy reading just like them. Important information include their login information, as well as a log of the books they've previously ranked, which allows them to cross-examine their book taste with other users.  
+### SQLite data model
 
-A book is an item that a person can rank in their personal lists. Important information include basic identifiers of the book (which include title, author, and genre), as well as where they lie within a user's personal ranking.
+Each ranking links one reader to one book and stores that reader's position, sentiment, and optional review. A reader can rank many books, and a book can appear in many readers' lists. Each friendship records a follower and the reader they follow. The diagram shows the fields relevant to these relationships. [SQLite schema](server/db.js)
 
-Here is an image of what data a User and a Book should contain, and how they interaction with one another:
-![Entity Relationship Diagram between Users and Books](docs/ERD_diagram.png)
+![SQLite entity relationship diagram showing users, books, rankings, and directed friendships](docs/ERD_diagram.png)
 
---------------
-In order to be able to rank a book, a user must first be able to search up the book they want to rank. 
+### Book search sequence
 
-In order for said function to work, the book must first exist in the database (through an API call). Secondly, the call must match the title of the book. If the call fails, the website must display display an error message, stating that the book was unable to be called
+On Home, the browser searches Open Library directly. When a reader selects a result, the Express API uses its Open Library ID (`ol_key`) to save or match it in SQLite. The browser uses the returned Bookworm ID (`books.id`) to open the book page. The rankings table references that same ID. [Search client](src/api/openLibrary.js) · [Book API](server/routes/books.js)
 
-Instead of throwing a tradition 404 error at the user, the backend will gracefully handle the error, and in its place, print that no such book can be found in the search bar. 
-
-Here is a diagram of what searching up a book should work:
-![Sequence Diagram for searching up a book](docs/Sequence_diagram.png)
+![Sequence diagram showing the browser searching Open Library and opening a selected book through the Bookworm backend](docs/Sequence_diagram.png)
