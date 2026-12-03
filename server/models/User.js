@@ -10,7 +10,7 @@ const byId = db.prepare(
   'SELECT id, username, email, bio, guide_done AS guideDone, created_at AS createdAt FROM users WHERE id = ?'
 );
 const publicByUsername = db.prepare(
-  'SELECT username, bio, created_at AS createdAt FROM users WHERE username = ?'
+  'SELECT username, created_at AS createdAt FROM users WHERE username = ?'
 );
 // Usernames containing the search text 
 const searchUsers = db.prepare(

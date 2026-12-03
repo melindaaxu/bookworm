@@ -52,7 +52,6 @@ export default function Profile() {
             {profile && (
                 <>
                 <h1>{profile.username}</h1>
-                <p>{profile.bio || "This reader hasn't written a bio yet."}</p>
                 
                 {profile.isMe ? (
                     <p>This is your profile.</p>
