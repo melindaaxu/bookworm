@@ -4,6 +4,15 @@ import { formatDateTime } from "../formatDate.js";
 
 import { api } from "../api";
 
+/*
+[GenAI Use]: Claude Opus 5.5 --> Role: Frontend React developer
+Context: src/pages/Library.jsx is the "My books" page. GET /api/rankings/me returns the logged-in user's ranked list,
+ordered by position, with each book's title, author, year and cover id.
+Prompt: Build the My Books page so it fetches the user's ranked list and shows it as a numbered list with the cover,
+title (linking to the book page), author and year. Handle loading, errors and an empty list.
+
+LLM response start:
+*/
 export default function Library() {
   const [books, setBooks] = useState(null); // null while loading
   const [error, setError] = useState("");
@@ -65,3 +74,6 @@ export default function Library() {
     </>
   );
 }
+//[GenAI Use] LLM response end:
+//Reflection: The LLM's component covers the loading, error and empty states, and the ignore flag stops a late response from
+//updating the page after the user leaves. I reused our existing search-thumb CSS classes so it matches the search results styling.

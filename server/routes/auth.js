@@ -6,6 +6,16 @@ import { makeToken } from '../middleware/auth.js';
 
 const router = Router();
 
+/*
+[GenAI Use]: Claude Opus 5.5 --> Role: Backend JS developer
+Context: server/routes/auth.js handles account creation and login. The A1 user story says a new user must fill in every field,
+use a password of at least 8 characters, and get a clear message if the username or email is already taken.
+Prompt: Rewrite the /signup route so it validates the request body to match the A1 user story. Show a separate error for an empty field,
+a short password, a taken username (case-insensitive) and a taken email, and keep handling the database's unique-constraint error.
+
+LLM response start:
+*/
+
 const USERNAME_TAKEN = 'The username entered is already in use.';
 const EMAIL_TAKEN = 'An account with that email already exists.';
 
@@ -39,6 +49,10 @@ router.post('/signup', async (req, res) => {
     throw err;
   }
 });
+
+//[GenAI Use] LLM response end:
+//Reflection: The LLM split the old single error message into one message per case, which matches the wording in our user story.
+//I checked that the case-insensitive username check works because of COLLATE NOCASE on the users table, and kept the unique-constraint catch as a backstop.
 
 router.post('/login', async (req, res) => {
   const username = String(req.body.username ?? '').trim();
