@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
+import RankedBookRow from "../components/RankedBookRow.jsx";
 
 export default function Profile() {
     const { username } = useParams();
@@ -75,21 +76,7 @@ export default function Profile() {
                 ) : (
                     <ol className="library-list">
                         {profile.rankings.map((book) => (
-                            <li key={book.id}>
-                                <span className="library-rank">{book.position}</span>
-                                {book.coverId ? (
-                                    <img
-                                        src={`https://covers.openlibrary.org/b/id/${book.coverId}-S.jpg`}
-                                        alt=""
-                                    />
-                                ) : (
-                                    <span className="search-thumb-empty" />
-                                )}
-                                <span className="search-text">
-                                    <Link to={`/books/${book.id}`}>{book.title}</Link>
-                                    <small>{book.author || "Unknown author"}</small>
-                                </span>
-                            </li>
+                            <RankedBookRow key={book.id} book={book} />
                         ))}
                     </ol>
                 )}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import RankedBookRow from "../components/RankedBookRow.jsx";
 import { formatDateTime } from "../formatDate.js";
 
 import { api } from "../api";
@@ -48,26 +49,11 @@ export default function Library() {
       {books && books.length > 0 && (
         <ol className="library-list">
           {books.map((book) => (
-            <li key={book.id}>
-              <span className="library-rank">{book.position}</span>
-              {book.coverId ? (
-                <img
-                  src={`https://covers.openlibrary.org/b/id/${book.coverId}-S.jpg`}
-                  alt=""
-                />
-              ) : (
-                <span className="search-thumb-empty" />
-              )}
-              <span className="search-text">
-                <Link to={`/books/${book.id}`}>{book.title}</Link>
-                <small>
-                  {book.author || "Unknown author"}
-                  {book.year ? ` · ${book.year}` : ""}
-                  {` · Score ${book.score.toFixed(1)}`}
-                  {book.rankedAt && ` · Posted ${formatDateTime(book.rankedAt)}`}
-                </small>
-              </span>
-            </li>
+            <RankedBookRow key={book.id} book={book}>
+              {book.year ? ` · ${book.year}` : ""}
+              {` · Score ${book.score.toFixed(1)}`}
+              {book.rankedAt && ` · Posted ${formatDateTime(book.rankedAt)}`}
+            </RankedBookRow>
           ))}
         </ol>
       )}
