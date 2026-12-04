@@ -11,7 +11,8 @@ router.get('/me', requireAuth, (req, res) => {
   if (!user) return res.status(404).json({ error: 'User not found.' });
   res.json(user);
 });
-
+/* [GenAI Use] Model: Claude Opus 5.5 (same search/follow prompt as in server/models/User.js)
+LLM Response Start (profile follow status + search/follow routes) */
 // Anyone logged in can view another profile, public fields only
 router.get('/profiles/:username', requireAuth, (req, res) => {
   const user = User.findPublicByUsername(req.params.username);
@@ -21,7 +22,7 @@ router.get('/profiles/:username', requireAuth, (req, res) => {
     ...user,
     isMe: id === req.userId,
     following: User.isFollowing(req.userId, id),
-    rankings: Book.myList(id),
+    rankings: Book.myList(id), // added for issue #21, c3 by human
   });
 });
 
@@ -49,6 +50,10 @@ router.post('/profiles/:username/follow', requireAuth, (req, res) => {
   User.follow(req.userId, targetId);
   res.status(201).json({ following: true });
 });
+// [GenAI Use] LLM Response End (profile follow status + search/follow routes)
+/* [GenAI Use] Reflection: The LLM handled search as the user story specified. 
+ I wrote unfollow and had to refactor some suggestions the LLM made for clean code.
+ I also tested following, unfollowing, can't follow yourself functionalities */
 
 // Unfollow a reader
 router.delete('/profiles/:username/follow', requireAuth, (req, res) => {

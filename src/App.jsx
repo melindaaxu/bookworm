@@ -66,7 +66,7 @@ export default function App() {
             <Route path="/books/:bookId" element={<Book />} />
             <Route path="/me/books" element={<Library />} />
             <Route path="/friends" element={<Friends />} />
-            <Route path="/users/:username" element={<Profile />} />
+            <Route path="/users/:username" element={<Profile />} />{/* [GenAI Use] Claude Opus 5.5, see search/follow prompt in server/models/User.js */}
             <Route path="/review" element={<Review />} />
             <Route path="/review/:bookId" element={<Review />} />
             <Route path="/rank/:bookId" element={<Rank />} />

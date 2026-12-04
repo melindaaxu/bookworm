@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import RankedBookRow from "../components/RankedBookRow.jsx";
 
+// [GenAI Use] Model: Claude Opus 5.5 (same search/follow prompt as in server/models/User.js)
+// [GenAI Use] LLM Response Start (profile page with follow button)
 export default function Profile() {
     const { username } = useParams();
     const [profile, setProfile] = useState(null);
@@ -85,3 +87,4 @@ export default function Profile() {
         </>
     );
 }
+// [GenAI Use] LLM Response End (profile page with follow button)
